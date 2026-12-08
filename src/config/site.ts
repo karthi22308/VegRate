@@ -17,7 +17,7 @@ export const SITE_CONFIG = {
     emailPlaceholder:
       process.env.NEXT_PUBLIC_CONTACT_EMAIL || "Karthi22308@gmail.com",
     phonePlaceholder:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE || "9629176366",
+      process.env.NEXT_PUBLIC_CONTACT_PHONE || "969176366",
     coverageLabel: "Tamil Nadu, India",
     responseNote:
       "Use these configurable contact channels for price correction reports, market coverage requests, or general inquiries.",
