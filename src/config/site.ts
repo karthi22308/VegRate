@@ -15,9 +15,9 @@ export const SITE_CONFIG = {
   stalenessThresholdHours: 48,
   contact: {
     emailPlaceholder:
-      process.env.NEXT_PUBLIC_CONTACT_EMAIL || "[contact-email-not-configured@example.com]",
+      process.env.NEXT_PUBLIC_CONTACT_EMAIL || "Karthi22308@gmail.com",
     phonePlaceholder:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE || "[+91 00000 00000 — placeholder]",
+      process.env.NEXT_PUBLIC_CONTACT_PHONE || "9629176366",
     coverageLabel: "Tamil Nadu, India",
     responseNote:
       "Use these configurable contact channels for price correction reports, market coverage requests, or general inquiries.",

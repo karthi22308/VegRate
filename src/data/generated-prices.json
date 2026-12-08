@@ -114,12 +114,12 @@
       "id": "VR-009",
       "name": "Beetroot",
       "category": "Root Vegetables",
-      "price": 32,
+      "price": 55,
       "unit": "kg",
       "updatedAt": "2026-12-09T06:30:00+05:30",
       "availability": "Available",
       "minPrice": 28,
-      "maxPrice": 36,
+      "maxPrice": 70,
       "notes": "Sample demonstration data — replace with live rate"
     },
     {
