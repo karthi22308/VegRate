@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" fill="none" role="img" aria-label="Wholesale vegetable market produce and price tracking illustration">
+  <rect x="12" y="12" width="456" height="316" rx="20" fill="#FFFFFF" stroke="#DDE6DF" stroke-width="1.5" />
+  <rect x="28" y="28" width="424" height="52" rx="12" fill="#EAF6EE" />
+  <circle cx="54" cy="54" r="14" fill="#16834A" />
+  <path d="M60 47C55 47 51 49.5 49.5 53.5C49 54.9 48.8 56.6 48.8 59C51.2 59 52.9 58.8 54.3 58.3C58.3 56.8 60.8 52.8 60.8 47.8C60.8 47.3 60.5 47 60 47Z" fill="#EAF6EE" />
+  <rect x="80" y="44" width="126" height="9" rx="4.5" fill="#105C37" />
+  <rect x="80" y="59" width="84" height="6" rx="3" fill="#68736B" fill-opacity="0.55" />
+  <rect x="344" y="42" width="92" height="24" rx="12" fill="#16834A" />
+  <rect x="362" y="51" width="56" height="6" rx="3" fill="#FFFFFF" />
+
+  <!-- Clean market category & rate rows (abstract, no fabricated prices) -->
+  <rect x="28" y="96" width="256" height="212" rx="14" fill="#F8FAF8" stroke="#DDE6DF" stroke-width="1.2" />
+  <rect x="44" y="114" width="96" height="8" rx="4" fill="#202B24" fill-opacity="0.85" />
+  <rect x="44" y="138" width="224" height="36" rx="8" fill="#FFFFFF" stroke="#DDE6DF" stroke-width="1" />
+  <circle cx="64" cy="156" r="8" fill="#EAF6EE" stroke="#16834A" stroke-width="1.5" />
+  <rect x="82" y="149" width="88" height="7" rx="3.5" fill="#202B24" fill-opacity="0.8" />
+  <rect x="82" y="161" width="56" height="5" rx="2.5" fill="#68736B" fill-opacity="0.5" />
+  <rect x="208" y="149" width="44" height="14" rx="7" fill="#EAF6EE" />
+
+  <rect x="44" y="184" width="224" height="36" rx="8" fill="#FFFFFF" stroke="#DDE6DF" stroke-width="1" />
+  <circle cx="64" cy="202" r="8" fill="#EAF6EE" stroke="#16834A" stroke-width="1.5" />
+  <rect x="82" y="195" width="76" height="7" rx="3.5" fill="#202B24" fill-opacity="0.8" />
+  <rect x="82" y="207" width="64" height="5" rx="2.5" fill="#68736B" fill-opacity="0.5" />
+  <rect x="208" y="195" width="44" height="14" rx="7" fill="#EAF6EE" />
+
+  <rect x="44" y="230" width="224" height="36" rx="8" fill="#FFFFFF" stroke="#DDE6DF" stroke-width="1" />
+  <circle cx="64" cy="248" r="8" fill="#EAF6EE" stroke="#16834A" stroke-width="1.5" />
+  <rect x="82" y="241" width="94" height="7" rx="3.5" fill="#202B24" fill-opacity="0.8" />
+  <rect x="82" y="253" width="48" height="5" rx="2.5" fill="#68736B" fill-opacity="0.5" />
+  <rect x="208" y="241" width="44" height="14" rx="7" fill="#EAF6EE" />
+
+  <rect x="44" y="280" width="120" height="6" rx="3" fill="#68736B" fill-opacity="0.35" />
+
+  <!-- Right-side stylized wholesale crate & trend panel -->
+  <rect x="300" y="96" width="152" height="100" rx="14" fill="#EAF6EE" stroke="#CBE3D3" stroke-width="1.2" />
+  <path d="M320 166L348 144L374 152L404 126L432 132" stroke="#16834A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="348" cy="144" r="4" fill="#105C37" />
+  <circle cx="374" cy="152" r="4" fill="#105C37" />
+  <circle cx="404" cy="126" r="4" fill="#105C37" />
+  <circle cx="432" cy="132" r="4" fill="#16834A" />
+  <rect x="318" y="112" width="76" height="7" rx="3.5" fill="#105C37" />
+
+  <rect x="300" y="210" width="152" height="98" rx="14" fill="#105C37" />
+  <rect x="320" y="232" width="52" height="28" rx="6" fill="#16834A" stroke="#EAF6EE" stroke-opacity="0.35" />
+  <rect x="380" y="232" width="52" height="28" rx="6" fill="#16834A" stroke="#EAF6EE" stroke-opacity="0.35" />
+  <rect x="320" y="270" width="112" height="8" rx="4" fill="#EAF6EE" fill-opacity="0.9" />
+  <rect x="320" y="284" width="74" height="6" rx="3" fill="#EAF6EE" fill-opacity="0.55" />
+</svg>
