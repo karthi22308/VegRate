@@ -71,9 +71,6 @@ jobs:
 
       - name: Package Next.js standalone artifact
         run: |
-          cp -r public .next/standalone/public
-          mkdir -p .next/standalone/.next
-          cp -r .next/static .next/standalone/.next/static
           test -f .next/standalone/server.js
 
       - name: Verify no secrets or legacy Excel files in standalone output
