@@ -21,7 +21,7 @@ export const SITE_CONFIG = {
       process.env.NEXT_PUBLIC_CONTACT_PHONE || "969176366",
     addressPlaceholder:
       process.env.NEXT_PUBLIC_CONTACT_ADDRESS ||
-      "[Business Address Placeholder — configure NEXT_PUBLIC_CONTACT_ADDRESS]",
+      "[Business  Placeholder — configure NEXT_PUBLIC_CONTACT_ADDRESS]",
     coverageLabel: "Tamil Nadu, India",
     responseNote:
       "Contact our wholesale order desk for bulk supply coordination, standing hotel procurement schedules, or order confirmation queries.",
