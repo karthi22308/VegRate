@@ -434,6 +434,12 @@ def main() -> int:
         return 0
 
     write_json_atomic(payload, args.output)
+    repo_root = Path(__file__).resolve().parent.parent
+    default_output = (repo_root / "src" / "data" / "generated-prices.json").resolve()
+    if args.output.resolve() == default_output:
+        api_data_output = repo_root / "api" / "data" / "generated-prices.json"
+        write_json_atomic(payload, api_data_output)
+
     print(
         f"[VegRate OK] Converted {payload['totalProducts']} products "
         f"({payload['availableCount']} available) -> {args.output}"

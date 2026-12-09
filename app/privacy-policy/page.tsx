@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "VegRate privacy policy explaining our zero-tracking, information-only wholesale vegetable price platform.",
+    "VegRate privacy policy explaining how wholesale customer order and business contact details are collected and protected.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
           Back to VegRate
         </Link>
 
-        <article className="mt-6 rounded-2xl border border-[#DDE6DF] bg-white p-6 shadow-2xs sm:p-10 dark:border-[#28382E] dark:bg-[#16201A]">
+        <article className="mt-6 rounded-lg border border-[#DDE6DF] bg-white p-6 shadow-2xs sm:p-10 dark:border-[#28382E] dark:bg-[#16201A]">
           <h1 className="text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
             Privacy Policy
           </h1>
@@ -31,49 +31,47 @@ export default function PrivacyPolicyPage() {
           <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#202B24] sm:text-base dark:text-[#ECF2EE]">
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                1. Information-Only Platform
+                1. Business &amp; Order Information Collected
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                VegRate is a static, informational wholesale vegetable price
-                reference website focused on Tamil Nadu. We do not offer user
-                accounts, logins, checkout forms, or online ordering.
+                When you submit a wholesale order request on VegRate, we collect the
+                contact person&apos;s name, business or hotel name, mobile number, email
+                address, delivery address, city, district, PIN code, optional GSTIN,
+                preferred delivery date, and requested vegetable quantities.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                2. Personal Information Collection &amp; Theme Preference
+                2. How Order Data Is Used &amp; Stored
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                VegRate does not collect, store, or sell personal information
-                through website forms, databases, or user registration systems.
-                Search queries, category selections, sort preferences, and your
-                light/dark theme choice run locally in your browser and are
-                never transmitted to a backend server.
+                Order details are stored in private cloud storage accessible only to
+                VegRate operations for reviewing availability, confirming wholesale
+                pricing, arranging delivery, and generating internal order dispatch
+                sheets. We do not sell customer data or expose order records publicly.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                3. Standard Hosting Logs
+                3. Browser Storage
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                When hosted on static web infrastructure such as Microsoft Azure
-                Static Web Apps, standard HTTP request metadata (such as IP
-                address, browser type, and request timestamp) may be processed
-                transiently by the hosting provider for security and delivery.
+                VegRate uses browser <code className="font-mono text-xs">localStorage</code>{" "}
+                to preserve your active shopping cart and theme preference across page
+                refreshes, and <code className="font-mono text-xs">sessionStorage</code>{" "}
+                for your latest order confirmation screen.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                4. External Inquiries
+                4. Contact &amp; Updates
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                If you choose to reach out via any configured contact email or
-                phone channel to report a rate discrepancy, any details you
-                voluntarily share are used solely to review and respond to your
-                message.
+                For order corrections or privacy enquiries, contact our wholesale desk
+                using the details published on the homepage Contact section.
               </p>
             </section>
           </div>

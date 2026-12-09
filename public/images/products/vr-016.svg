@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FAFDFB"/>
+      <stop offset="100%" stop-color="#EAF1EC"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1F3327" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1F3327" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="358" rx="190" ry="26" fill="url(#shadow)"/>
+  
+    <defs>
+      <radialGradient id="bgd" cx="35%" cy="35%" r="70%"><stop offset="0%" stop-color="#DDF0C8"/><stop offset="65%" stop-color="#9CC97B"/><stop offset="100%" stop-color="#6C9C4F"/></radialGradient>
+    </defs>
+    <path d="M280 110 C280 95 295 95 295 110 L295 130 C325 135 335 160 330 195 C325 225 365 245 365 295 C365 335 332 355 288 355 C244 355 212 335 212 295 C212 245 250 225 245 195 C240 160 250 135 280 130 Z" fill="url(#bgd)"/>
+    <path d="M390 155 C390 142 403 142 403 155 L403 172 C428 177 435 198 430 228 C426 254 458 270 458 310 C458 342 430 358 395 358 C360 358 334 342 334 310 C334 270 364 254 360 228 C356 198 364 177 390 172 Z" fill="url(#bgd)"/>
+</svg>

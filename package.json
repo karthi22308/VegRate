@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "sync:api": "node -e \"const fs=require('fs');fs.mkdirSync('api/data',{recursive:true});fs.copyFileSync('src/data/generated-prices.json','api/data/generated-prices.json');fs.copyFileSync('src/config/order-rules.json','api/data/order-rules.json');\"",
+    "prebuild": "npm run sync:api",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

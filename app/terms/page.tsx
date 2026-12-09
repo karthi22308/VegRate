@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms and conditions for using VegRate wholesale vegetable price reference information.",
+    "Terms and conditions for submitting wholesale vegetable order requests through VegRate.",
 };
 
 export default function TermsPage() {
@@ -20,7 +20,7 @@ export default function TermsPage() {
           Back to VegRate
         </Link>
 
-        <article className="mt-6 rounded-2xl border border-[#DDE6DF] bg-white p-6 shadow-2xs sm:p-10 dark:border-[#28382E] dark:bg-[#16201A]">
+        <article className="mt-6 rounded-lg border border-[#DDE6DF] bg-white p-6 shadow-2xs sm:p-10 dark:border-[#28382E] dark:bg-[#16201A]">
           <h1 className="text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
             Terms and Conditions
           </h1>
@@ -31,44 +31,46 @@ export default function TermsPage() {
           <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#202B24] sm:text-base dark:text-[#ECF2EE]">
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                1. Informational Purpose Only
+                1. Wholesale Order Requests
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                VegRate provides wholesale vegetable price information in Tamil
-                Nadu solely as a general reference.
+                Submitting an order through VegRate constitutes a wholesale order
+                request, not an automatically confirmed sale. Our team reviews every
+                request and confirms stock availability, final pricing, and delivery
+                arrangements directly with the buyer.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                2. No Price Guarantees
+                2. Minimum Order Requirement
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Actual wholesale transaction prices may vary throughout the day
-                based on arrival volumes, produce grade, packaging, and trade
-                volume. Published rates and ranges are informational benchmarks
-                and are not guaranteed quotes or binding offers.
+                Wholesale orders require a minimum combined weight of 100 KG across
+                kilogram-priced vegetables per order submission.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                3. No Official Market Affiliation
+                3. Pricing &amp; Produce Grade
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                VegRate does not imply official endorsement or partnership with
-                any external market committee or government body.
+                Published rates reflect current wholesale pricing at the time of
+                sheet update. Final invoice amounts may reflect grade selection,
+                actual weighment at dispatch, and market arrival conditions
+                confirmed with you prior to delivery.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                4. Limitation of Liability
+                4. Payment &amp; Delivery Coordination
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Businesses using VegRate are responsible for confirming live
-                trading prices directly before entering into any commercial
-                purchase or contract.
+                VegRate does not process online card or UPI payments through this
+                portal. Payment terms and transport logistics are coordinated directly
+                during order confirmation.
               </p>
             </section>
           </div>

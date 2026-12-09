@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
 
-export const alt = "VegRate – Tamil Nadu Wholesale Vegetable Prices";
+export const alt = "VegRate – Tamil Nadu Wholesale Vegetable Ordering";
 export const size = {
   width: 1200,
   height: 630,
@@ -29,7 +29,7 @@ export default function OpenGraphImage() {
             style={{
               width: "56px",
               height: "56px",
-              borderRadius: "14px",
+              borderRadius: "10px",
               backgroundColor: "#16834A",
               display: "flex",
               alignItems: "center",
@@ -41,7 +41,14 @@ export default function OpenGraphImage() {
           >
             V
           </div>
-          <div style={{ display: "flex", fontSize: "38px", fontWeight: 700, color: "#202B24" }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: "38px",
+              fontWeight: 700,
+              color: "#202B24",
+            }}
+          >
             Veg<span style={{ color: "#16834A" }}>Rate</span>
           </div>
         </div>
@@ -49,17 +56,17 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div
             style={{
-              fontSize: "56px",
+              fontSize: "52px",
               fontWeight: 700,
               color: "#202B24",
               lineHeight: 1.15,
             }}
           >
-            Know Today&apos;s Wholesale Vegetable Prices.
+            Fresh Vegetables. Wholesale Prices. Reliable Supply.
           </div>
           <div style={{ fontSize: "28px", color: "#68736B", lineHeight: 1.4 }}>
-            Transparent wholesale vegetable market rates across Tamil Nadu for
-            traders, hotels, retail shops, and caterers.
+            Your wholesale vegetable partner for hotels, restaurants and
+            commercial kitchens across Tamil Nadu.
           </div>
         </div>
 
@@ -76,7 +83,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>Tamil Nadu, India</span>
-          <span>Information Platform Only</span>
+          <span>Minimum Order: 100 KG</span>
         </div>
       </div>
     ),

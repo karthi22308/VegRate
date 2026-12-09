@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ORDER_CONFIG } from "@/src/config/order";
 import { SITE_CONFIG } from "@/src/config/site";
 import { BrandLogo } from "./BrandLogo";
 
@@ -14,15 +15,15 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
               {SITE_CONFIG.description}
             </p>
-            <p className="mt-3 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-              Information platform only &mdash; VegRate publishes reference wholesale
-              rates without checkout or online ordering.
+            <p className="mt-3 text-xs font-medium text-[#105C37] dark:text-[#6EE7A0]">
+              Minimum wholesale order: {ORDER_CONFIG.minimumOrderWeightKg}{" "}
+              {ORDER_CONFIG.weightUnit}. Orders are confirmed by VegRate prior to dispatch.
             </p>
           </div>
 
           <div className="md:col-span-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202B24] dark:text-[#ECF2EE]">
-              Navigation
+              Ordering Portal
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
@@ -35,34 +36,34 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#rates"
+                  href="/#vegetables"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Today&apos;s Rates
+                  Vegetables
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#categories"
+                  href="/cart"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Categories
+                  Shopping Cart
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#about"
+                  href="/checkout"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  About VegRate
+                  Wholesale Checkout
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#faq"
+                  href="/#how-ordering-works"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  FAQ
+                  How Ordering Works
                 </Link>
               </li>
             </ul>
@@ -70,7 +71,7 @@ export function Footer() {
 
           <div className="md:col-span-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202B24] dark:text-[#ECF2EE]">
-              Contact &amp; Legal
+              Business Contact
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-[#68736B] dark:text-[#A1B0A6]">
               <li>
@@ -95,20 +96,18 @@ export function Footer() {
                   {SITE_CONFIG.contact.phonePlaceholder}
                 </span>
               </li>
-              <li className="pt-2">
-                <Link
-                  href="/#contact"
-                  className="font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
-                >
-                  Contact &amp; Rate Corrections &rarr;
-                </Link>
+              <li className="text-xs">
+                <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
+                  Address:{" "}
+                </span>
+                {SITE_CONFIG.contact.addressPlaceholder}
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#DDE6DF] pt-6 text-xs text-[#68736B] sm:flex-row sm:items-center dark:border-[#28382E] dark:text-[#A1B0A6]">
-          <p>&copy; {currentYear} VegRate. All rights reserved.</p>
+          <p>&copy; {currentYear} VegRate Wholesale Supply. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/privacy-policy"

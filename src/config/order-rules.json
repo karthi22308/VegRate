@@ -1,0 +1,11 @@
+{
+  "minimumOrderWeightKg": 100,
+  "weightUnit": "KG",
+  "defaultQuantityStepKg": 5,
+  "defaultQuantityStepUnit": 5,
+  "initialSelectorQuantity": 10,
+  "minItemQuantity": 1,
+  "maxItemQuantity": 10000,
+  "currency": "INR",
+  "timezone": "Asia/Kolkata"
+}

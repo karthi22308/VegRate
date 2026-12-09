@@ -1,9 +1,7 @@
-import { AboutSection } from "@/src/components/AboutSection";
-import { BusinessBenefits } from "@/src/components/BusinessBenefits";
 import { ContactSection } from "@/src/components/ContactSection";
-import { FAQSection } from "@/src/components/FAQSection";
 import { HeroSection } from "@/src/components/HeroSection";
-import { PriceBoard } from "@/src/components/PriceBoard";
+import { HowOrderingWorks } from "@/src/components/HowOrderingWorks";
+import { ProductCatalogue } from "@/src/components/ProductCatalogue";
 import { getPriceDataset } from "@/src/lib/prices";
 
 export default function HomePage() {
@@ -12,10 +10,8 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <PriceBoard datasetResult={datasetResult} />
-      <AboutSection />
-      <BusinessBenefits />
-      <FAQSection />
+      <ProductCatalogue datasetResult={datasetResult} />
+      <HowOrderingWorks />
       <ContactSection />
     </>
   );

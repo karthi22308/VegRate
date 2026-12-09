@@ -1,35 +1,31 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  AlertCircle,
-  LayoutGrid,
-  PackageX,
-  RotateCcw,
-  Table2,
-} from "lucide-react";
-import { filterAndSortProducts } from "@/src/lib/prices";
+import Link from "next/link";
+import { AlertCircle, ArrowRight, PackageX, RotateCcw, ShoppingCart } from "lucide-react";
+import { useCart } from "@/src/context/CartContext";
+import { filterAndSortProducts, formatINR } from "@/src/lib/prices";
 import type { PriceDatasetLoadResult, SortOption } from "@/src/types/prices";
 import { CategoryFilter } from "./CategoryFilter";
 import { LastUpdated } from "./LastUpdated";
-import { PriceCard } from "./PriceCard";
-import { PriceTable } from "./PriceTable";
+import { MinimumOrderIndicator } from "./MinimumOrderIndicator";
+import { ProductCard } from "./ProductCard";
 import { SearchBar } from "./SearchBar";
 import { SortControl } from "./SortControl";
 
-interface PriceBoardProps {
+interface ProductCatalogueProps {
   datasetResult: PriceDatasetLoadResult;
   isLoading?: boolean;
 }
 
-export function PriceBoardSkeleton() {
+export function ProductCatalogueSkeleton() {
   return (
     <div
       aria-busy="true"
-      aria-label="Loading wholesale vegetable prices"
+      aria-label="Loading wholesale vegetable catalogue"
       className="space-y-4"
     >
-      <div className="h-12 animate-pulse rounded-xl border border-[#DDE6DF] bg-white dark:border-[#28382E] dark:bg-[#16201A]" />
+      <div className="h-12 animate-pulse rounded-lg border border-[#DDE6DF] bg-white dark:border-[#28382E] dark:bg-[#16201A]" />
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: 6 }).map((_, index) => (
           <div
@@ -38,11 +34,11 @@ export function PriceBoardSkeleton() {
           />
         ))}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={index}
-            className="h-44 animate-pulse rounded-xl border border-[#DDE6DF] bg-white p-4 dark:border-[#28382E] dark:bg-[#16201A]"
+            className="h-80 animate-pulse rounded-lg border border-[#DDE6DF] bg-white p-4 dark:border-[#28382E] dark:bg-[#16201A]"
           />
         ))}
       </div>
@@ -50,12 +46,15 @@ export function PriceBoardSkeleton() {
   );
 }
 
-export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps) {
+export function ProductCatalogue({
+  datasetResult,
+  isLoading = false,
+}: ProductCatalogueProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Vegetables");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("name-asc");
-  const [desktopView, setDesktopView] = useState<"table" | "cards">("table");
+  const { totals, openDrawer } = useCart();
 
   const readyData =
     datasetResult.status === "ready" ? datasetResult.data : null;
@@ -93,33 +92,59 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
 
   return (
     <section
-      id="rates"
+      id="vegetables"
       className="scroll-mt-20 border-b border-[#DDE6DF] bg-[#F8FAF8] py-12 sm:py-16 dark:border-[#28382E] dark:bg-[#0F1612]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#16834A] dark:text-[#34C776]">
-              Today&apos;s Market Board
+              Wholesale Vegetable Catalogue
             </span>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-              Tamil Nadu Wholesale Vegetable Prices
+              Order Fresh Produce in Bulk
             </h2>
             <p className="mt-1.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Search by vegetable name, filter by category, and sort rates in Indian
-              Rupees (&#8377;).
+              Select quantities in kilograms and add items to your wholesale cart
+              (100 KG minimum total order).
             </p>
           </div>
+
+          {totals.distinctItems > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#CBE3D3] bg-white px-3.5 py-2 text-sm font-semibold text-[#105C37] transition-colors hover:bg-[#EAF6EE] dark:border-[#28513A] dark:bg-[#16201A] dark:text-[#6EE7A0] dark:hover:bg-[#1D2A22]"
+              >
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {totals.totalWeightKg} KG &middot; {formatINR(totals.estimatedTotal)}
+                </span>
+              </button>
+              <Link
+                href="/cart"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#16834A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
+              >
+                Review Cart
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="mt-5">
+          <MinimumOrderIndicator totals={totals} />
         </div>
 
         {isLoading ? (
           <div className="mt-6">
-            <PriceBoardSkeleton />
+            <ProductCatalogueSkeleton />
           </div>
         ) : datasetResult.status === "error" ? (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-red-950 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+            className="mt-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-5 text-red-950 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
           >
             <AlertCircle
               className="mt-0.5 h-5 w-5 shrink-0 text-red-700 dark:text-red-400"
@@ -127,7 +152,7 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
             />
             <div>
               <h3 className="text-base font-semibold">
-                Price data is temporarily unavailable
+                Catalogue data is temporarily unavailable
               </h3>
               <p className="mt-1 text-sm text-red-900 dark:text-red-300">
                 {datasetResult.error}
@@ -135,7 +160,7 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
             </div>
           </div>
         ) : datasetResult.status === "empty" ? (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-[#DDE6DF] bg-white px-6 py-14 text-center dark:border-[#28382E] dark:bg-[#16201A]">
+          <div className="mt-6 flex flex-col items-center justify-center rounded-lg border border-[#DDE6DF] bg-white px-6 py-14 text-center dark:border-[#28382E] dark:bg-[#16201A]">
             <PackageX
               className="h-10 w-10 text-[#68736B] dark:text-[#A1B0A6]"
               aria-hidden="true"
@@ -148,7 +173,7 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
               <code className="rounded bg-[#F8FAF8] px-1.5 py-0.5 font-mono text-xs dark:bg-[#0F1612]">
                 data/prices.xlsx
               </code>{" "}
-              and run the conversion script to populate the board.
+              and run the conversion script to populate the catalogue.
             </p>
           </div>
         ) : (
@@ -168,7 +193,7 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
               onSelectCategory={setSelectedCategory}
             />
 
-            <div className="rounded-xl border border-[#DDE6DF] bg-white p-4 shadow-2xs dark:border-[#28382E] dark:bg-[#16201A]">
+            <div className="rounded-lg border border-[#DDE6DF] bg-white p-4 shadow-2xs dark:border-[#28382E] dark:bg-[#16201A]">
               <div className="grid gap-3 md:grid-cols-12 md:items-center">
                 <div className="md:col-span-6">
                   <SearchBar value={searchQuery} onChange={setSearchQuery} />
@@ -215,40 +240,12 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
                     ? ` in ${selectedCategory}`
                     : ""}
                 </span>
-
-                <div className="hidden items-center gap-1 md:flex" aria-label="View layout">
-                  <button
-                    type="button"
-                    onClick={() => setDesktopView("table")}
-                    aria-pressed={desktopView === "table"}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      desktopView === "table"
-                        ? "bg-[#EAF6EE] text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]"
-                        : "text-[#68736B] hover:bg-[#F8FAF8] dark:text-[#A1B0A6] dark:hover:bg-[#1D2A22]"
-                    }`}
-                  >
-                    <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Table
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDesktopView("cards")}
-                    aria-pressed={desktopView === "cards"}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      desktopView === "cards"
-                        ? "bg-[#EAF6EE] text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]"
-                        : "text-[#68736B] hover:bg-[#F8FAF8] dark:text-[#A1B0A6] dark:hover:bg-[#1D2A22]"
-                    }`}
-                  >
-                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                    Cards
-                  </button>
-                </div>
+                <span>Wholesale unit rates in INR (&#8377;)</span>
               </div>
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-[#DDE6DF] bg-white px-6 py-12 text-center dark:border-[#28382E] dark:bg-[#16201A]">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-[#DDE6DF] bg-white px-6 py-12 text-center dark:border-[#28382E] dark:bg-[#16201A]">
                 <PackageX
                   className="h-9 w-9 text-[#68736B] dark:text-[#A1B0A6]"
                   aria-hidden="true"
@@ -258,35 +255,23 @@ export function PriceBoard({ datasetResult, isLoading = false }: PriceBoardProps
                 </h3>
                 <p className="mt-1 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
                   Try adjusting your search term or category filter to view available
-                  wholesale rates.
+                  wholesale vegetables.
                 </p>
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#16834A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#16834A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Clear all filters
                 </button>
               </div>
             ) : (
-              <>
-                <div
-                  className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${
-                    desktopView === "table" ? "md:hidden" : ""
-                  }`}
-                >
-                  {filteredProducts.map((item) => (
-                    <PriceCard key={item.id} item={item} />
-                  ))}
-                </div>
-
-                {desktopView === "table" ? (
-                  <div className="hidden md:block">
-                    <PriceTable items={filteredProducts} />
-                  </div>
-                ) : null}
-              </>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredProducts.map((item) => (
+                  <ProductCard key={item.id} item={item} />
+                ))}
+              </div>
             )}
           </div>
         )}

@@ -9,6 +9,7 @@ on:
       - "scripts/**"
       - "app/**"
       - "src/**"
+      - "api/**"
       - "public/**"
       - "package.json"
       - "package-lock.json"
@@ -22,6 +23,7 @@ on:
       - "scripts/**"
       - "app/**"
       - "src/**"
+      - "api/**"
       - "public/**"
       - "package.json"
       - "package-lock.json"
@@ -33,7 +35,7 @@ permissions:
 
 jobs:
   validate-build-and-deploy:
-    name: Validate Excel, Build Static Site & Deploy
+    name: Validate Excel, Build Static Site & API, Deploy
     runs-on: ubuntu-latest
 
     steps:
@@ -50,8 +52,10 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && pip install -r scripts/requirements.txt
 
-      - name: Run Excel pipeline unit tests
-        run: python -m unittest scripts/test_convert_prices.py -v
+      - name: Run Python pipeline & order export unit tests
+        run: |
+          python -m unittest scripts/test_convert_prices.py -v
+          python -m unittest scripts/test_export_orders.py -v
 
       - name: Validate and convert data/prices.xlsx to JSON
         run: python scripts/convert_prices.py
@@ -67,29 +71,40 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - name: Install Node.js dependencies
+      - name: Install Frontend Node.js dependencies
         run: npm ci
 
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: Run TypeScript typecheck
-        run: npx tsc --noEmit
-
-      - name: Build Next.js static export
-        run: npm run build
+      - name: Sync API data, lint, typecheck, and build static export
+        run: |
+          npm run sync:api
+          npm run lint
+          npx tsc --noEmit
+          npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://vegrate.example' }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL || '' }}
           NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE || '' }}
+          NEXT_PUBLIC_CONTACT_ADDRESS: ${{ vars.NEXT_PUBLIC_CONTACT_ADDRESS || '' }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || '' }}
 
-      - name: Verify Excel workbook is not exposed in build output
+      - name: Install, build, and test Azure Functions API
+        run: |
+          npm --prefix api ci
+          npm --prefix api test
+
+      - name: Verify no Excel or private order files exist in static build output
         run: |
           if find out -iname "*.xlsx" | grep -q .; then
             echo "ERROR: .xlsx file found inside static export output!"
             exit 1
           fi
+          if find out -iname "*active-orders*" | grep -q .; then
+            echo "ERROR: active-orders file found inside static export output!"
+            exit 1
+          fi
           test -f out/index.html
+          test -f out/cart.html
+          test -f out/checkout.html
           echo "Static export verified in out/."
 
       - name: Upload static site artifact
@@ -99,7 +114,7 @@ jobs:
           path: out/
           retention-days: 14
 
-      - name: Deploy to Azure Static Web Apps
+      - name: Deploy to Azure Static Web Apps (Frontend + Managed API)
         if: ${{ github.event_name != 'pull_request' && secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
         uses: Azure/static-web-apps-deploy@v1
         with:
@@ -107,15 +122,18 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "out"
+          api_location: "api"
           skip_app_build: true
+          skip_api_build: false
 
       - name: Report build and deployment status
         if: always()
         run: |
           {
             echo "## VegRate Pipeline Summary"
-            echo "- Excel validation & JSON generation: **Succeeded**"
+            echo "- Excel validation, JSON sync & Python tests: **Succeeded**"
             echo "- ESLint, TypeScript check & Next.js static build: **Succeeded**"
+            echo "- Azure Functions API build & tests: **Succeeded**"
             if [ "${{ github.event_name }}" = "pull_request" ]; then
               echo "- Azure deployment: **Skipped (pull request build)**"
             elif [ -z "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}" ]; then

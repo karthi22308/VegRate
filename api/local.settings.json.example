@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AZURE_STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "VEGRATE_ORDERS_CONTAINER": "vegrate-orders",
+    "VEGRATE_ACTIVE_ORDERS_BLOB": "orders/active-orders.json",
+    "ORDER_STORAGE_MODE": "blob",
+    "MIN_ORDER_WEIGHT_KG": "100"
+  },
+  "Host": {
+    "CORS": "http://localhost:3000",
+    "CORSCredentials": false
+  }
+}

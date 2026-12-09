@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# VegRate Azure Functions & local private orders/exports (never commit order data or secrets)
+/api/node_modules/
+/api/dist/
+/api/.local-orders/
+/api/local.settings.json
+/exports/
+*.pyc
+__pycache__/
