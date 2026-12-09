@@ -16,6 +16,7 @@ export function CartDrawer() {
   const {
     items,
     totals,
+    storeSettings,
     isDrawerOpen,
     closeDrawer,
     setItemQuantity,
@@ -59,7 +60,8 @@ export function CartDrawer() {
               Wholesale Order Cart
             </h2>
             <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
-              {totals.distinctItems} product{totals.distinctItems === 1 ? "" : "s"} &middot;{" "}
+              {totals.distinctItems} product
+              {totals.distinctItems === 1 ? "" : "s"} &middot;{" "}
               {totals.totalWeightKg} KG total
             </p>
           </div>
@@ -89,7 +91,7 @@ export function CartDrawer() {
               </h3>
               <p className="mt-1 max-w-xs text-sm text-[#68736B] dark:text-[#A1B0A6]">
                 Add vegetables in kilogram quantities to build an order of at least{" "}
-                {ORDER_CONFIG.minimumOrderWeightKg} KG.
+                {totals.minimumOrderKg} KG.
               </p>
               <Link
                 href="/#vegetables"
@@ -111,7 +113,11 @@ export function CartDrawer() {
                   <li key={item.productId} className="py-3.5">
                     <div className="flex gap-3">
                       <Image
-                        src={getProductImageSrc(item.productId, item.category)}
+                        src={getProductImageSrc(
+                          item.productId,
+                          item.category,
+                          item.imageUrl
+                        )}
                         alt={item.name}
                         width={160}
                         height={120}
@@ -192,7 +198,7 @@ export function CartDrawer() {
               >
                 View Cart
               </Link>
-              {totals.isMinimumMet ? (
+              {totals.isMinimumMet && storeSettings.storeOpen ? (
                 <Link
                   href="/checkout"
                   onClick={closeDrawer}
@@ -205,10 +211,16 @@ export function CartDrawer() {
                 <button
                   type="button"
                   disabled
-                  title={`Add another ${totals.remainingKg} KG to reach ${totals.minimumOrderKg} KG minimum`}
+                  title={
+                    !storeSettings.storeOpen
+                      ? "Store ordering is currently paused"
+                      : `Add another ${totals.remainingKg} KG to reach ${totals.minimumOrderKg} KG minimum`
+                  }
                   className="flex min-h-[42px] cursor-not-allowed items-center justify-center rounded-md bg-zinc-300 px-3 text-sm font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                 >
-                  Min {totals.minimumOrderKg} KG
+                  {!storeSettings.storeOpen
+                    ? "Paused"
+                    : `Min ${totals.minimumOrderKg} KG`}
                 </button>
               )}
             </div>

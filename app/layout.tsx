@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { CartDrawer } from "@/src/components/CartDrawer";
-import { Footer } from "@/src/components/Footer";
-import { Header } from "@/src/components/Header";
+import { StorefrontShell } from "@/src/components/StorefrontShell";
 import { SITE_CONFIG } from "@/src/config/site";
 import { CartProvider } from "@/src/context/CartContext";
+import { getStoreSettings } from "@/src/lib/server/settingsStore";
+import type { StoreSettings } from "@/src/types/v2";
 import "./globals.css";
 
 const inter = Inter({
@@ -67,7 +67,17 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  let initialSettings: StoreSettings | null = null;
+  let initialSettingsError: string | null = null;
+
+  try {
+    initialSettings = await getStoreSettings();
+  } catch {
+    initialSettingsError =
+      "Unable to retrieve live store settings from server. Using safe fallback of 100 KG minimum.";
+  }
+
   return (
     <html
       lang="en"
@@ -78,19 +88,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-[#F8FAF8] text-[#202B24] transition-colors dark:bg-[#0F1612] dark:text-[#ECF2EE]">
-        <CartProvider>
+        <CartProvider
+          initialSettings={initialSettings}
+          initialSettingsError={initialSettingsError}
+        >
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#16834A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-md"
           >
             Skip to main content
           </a>
-          <Header />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CartDrawer />
+          <StorefrontShell>{children}</StorefrontShell>
         </CartProvider>
       </body>
     </html>

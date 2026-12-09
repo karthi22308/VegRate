@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms and conditions for submitting wholesale vegetable order requests through VegRate.",
+    "Terms and conditions for submitting wholesale vegetable orders and online payments through VegRate.",
 };
 
 export default function TermsPage() {
@@ -31,13 +31,13 @@ export default function TermsPage() {
           <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#202B24] sm:text-base dark:text-[#ECF2EE]">
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                1. Wholesale Order Requests
+                1. Wholesale Orders
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Submitting an order through VegRate constitutes a wholesale order
-                request, not an automatically confirmed sale. Our team reviews every
-                request and confirms stock availability, final pricing, and delivery
-                arrangements directly with the buyer.
+                Orders placed through VegRate are validated against live published
+                catalogue rates and assigned a unique invoice number. Our wholesale
+                desk confirms stock availability, preparation, and dispatch progress
+                on your invoice tracking timeline.
               </p>
             </section>
 
@@ -46,8 +46,8 @@ export default function TermsPage() {
                 2. Minimum Order Requirement
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Wholesale orders require a minimum combined weight of 100 KG across
-                kilogram-priced vegetables per order submission.
+                Wholesale orders must meet the active minimum combined weight (in KG)
+                configured by VegRate across kilogram-priced vegetables per order.
               </p>
             </section>
 
@@ -56,21 +56,20 @@ export default function TermsPage() {
                 3. Pricing &amp; Produce Grade
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Published rates reflect current wholesale pricing at the time of
-                sheet update. Final invoice amounts may reflect grade selection,
-                actual weighment at dispatch, and market arrival conditions
-                confirmed with you prior to delivery.
+                Published rates reflect live wholesale pricing at the time of order
+                submission. All order totals are calculated and verified on the server.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                4. Payment &amp; Delivery Coordination
+                4. Payment Options &amp; Online Settlement
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                VegRate does not process online card or UPI payments through this
-                portal. Payment terms and transport logistics are coordinated directly
-                during order confirmation.
+                Depending on active store settings, customers may pay via Cash on
+                Delivery or online via Razorpay Checkout (UPI, cards, and net banking).
+                Online payments are verified server-side prior to marking an invoice
+                paid.
               </p>
             </section>
           </div>

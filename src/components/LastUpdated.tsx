@@ -60,7 +60,10 @@ export function LastUpdated({
             <span className="font-medium text-[#68736B] dark:text-[#A1B0A6]">
               Last updated:{" "}
             </span>
-            <time dateTime={lastUpdated} className="font-semibold text-[#202B24] dark:text-[#ECF2EE]">
+            <time
+              dateTime={lastUpdated}
+              className="font-semibold text-[#202B24] dark:text-[#ECF2EE]"
+            >
               {formattedTime}
             </time>
           </span>
@@ -103,12 +106,9 @@ export function LastUpdated({
             aria-hidden="true"
           />
           <div>
-            <span className="font-semibold">Demonstration Workbook Active:</span>{" "}
-            The entries currently displayed are clearly marked sample data from{" "}
-            <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-xs dark:bg-[#0F1612]/80">
-              data/prices.xlsx
-            </code>{" "}
-            to illustrate the pipeline format, not live market quotes.
+            <span className="font-semibold">Initial Seed Catalogue Active:</span>{" "}
+            Update wholesale prices, availability, and product images from the VegRate
+            Admin Dashboard to publish live rates.
           </div>
         </div>
       ) : null}

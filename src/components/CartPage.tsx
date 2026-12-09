@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { useCart } from "@/src/context/CartContext";
 import { isKgUnit } from "@/src/lib/cart";
@@ -12,8 +12,16 @@ import { OrderSummary } from "./OrderSummary";
 import { QuantitySelector } from "./QuantitySelector";
 
 export function CartPage() {
-  const { items, totals, isHydrated, setItemQuantity, removeItem, clearCart } =
-    useCart();
+  const {
+    items,
+    totals,
+    storeSettings,
+    settingsError,
+    isHydrated,
+    setItemQuantity,
+    removeItem,
+    clearCart,
+  } = useCart();
 
   return (
     <div className="bg-[#F8FAF8] py-10 sm:py-14 dark:bg-[#0F1612]">
@@ -44,6 +52,16 @@ export function CartPage() {
           ) : null}
         </div>
 
+        {settingsError ? (
+          <div
+            role="status"
+            className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{settingsError}</span>
+          </div>
+        ) : null}
+
         {!isHydrated ? (
           <div className="mt-8 h-64 animate-pulse rounded-lg border border-[#DDE6DF] bg-white dark:border-[#28382E] dark:bg-[#16201A]" />
         ) : items.length === 0 ? (
@@ -57,8 +75,7 @@ export function CartPage() {
             </h2>
             <p className="mt-1.5 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
               Browse today&apos;s wholesale vegetable catalogue and select at least{" "}
-              {ORDER_CONFIG.minimumOrderWeightKg} KG total weight to submit an order
-              request.
+              {totals.minimumOrderKg} KG total weight to submit an order.
             </p>
             <Link
               href="/#vegetables"
@@ -85,7 +102,11 @@ export function CartPage() {
                       >
                         <div className="flex items-center gap-4">
                           <Image
-                            src={getProductImageSrc(item.productId, item.category)}
+                            src={getProductImageSrc(
+                              item.productId,
+                              item.category,
+                              item.imageUrl
+                            )}
                             alt={item.name}
                             width={160}
                             height={120}
@@ -101,7 +122,7 @@ export function CartPage() {
                             <p className="text-sm text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
                               {formatPriceWithUnit(item.unitPrice, item.unit)}
                               {!isKgUnit(item.unit)
-                                ? " (counted separately from 100 KG weight minimum)"
+                                ? ` (counted separately from ${totals.minimumOrderKg} KG weight minimum)`
                                 : ""}
                             </p>
                           </div>
@@ -144,7 +165,11 @@ export function CartPage() {
             <div className="space-y-4 lg:col-span-4">
               <OrderSummary items={items} totals={totals} />
 
-              {totals.isMinimumMet ? (
+              {!storeSettings.storeOpen ? (
+                <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+                  Wholesale ordering is temporarily paused by the administrator.
+                </div>
+              ) : totals.isMinimumMet ? (
                 <Link
                   href="/checkout"
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#16834A] px-6 py-3 text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#105C37]"

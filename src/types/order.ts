@@ -1,4 +1,5 @@
 import type { ProductAvailability } from "./prices";
+import type { DeliveryStatus, PaymentMethod, PaymentStatus } from "./v2";
 
 export interface CartItem {
   productId: string;
@@ -6,6 +7,7 @@ export interface CartItem {
   category: string;
   unit: string;
   unitPrice: number;
+  imageUrl?: string;
   availability: ProductAvailability;
   quantity: number;
 }
@@ -46,9 +48,19 @@ export interface OrderSubmissionItem {
 }
 
 export interface ConfirmedOrderResponse {
+  invoice_number?: string;
   order_id: string;
   created_at: string;
-  status: string;
+  status: DeliveryStatus | string;
+  delivery_status?: DeliveryStatus;
+  payment?: {
+    method: PaymentMethod;
+    status: PaymentStatus;
+    amount: number;
+    currency: string;
+    razorpay_order_id?: string | null;
+    razorpay_payment_id?: string | null;
+  };
   customer: {
     name: string;
     business_name: string;

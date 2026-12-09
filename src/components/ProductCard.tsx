@@ -11,7 +11,7 @@ import {
   formatPriceRange,
   formatPriceWithUnit,
 } from "@/src/lib/prices";
-import { getProductImageSrc } from "@/src/lib/productImages";
+import { DEFAULT_PRODUCT_IMAGE, getProductImageSrc } from "@/src/lib/productImages";
 import type { VegetablePrice } from "@/src/types/prices";
 import { QuantitySelector } from "./QuantitySelector";
 
@@ -20,19 +20,23 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ item }: ProductCardProps) {
-  const { addItem, getItemQuantity } = useCart();
+  const { addItem, getItemQuantity, storeSettings } = useCart();
   const [quantity, setQuantity] = useState<number>(
     ORDER_CONFIG.initialSelectorQuantity
   );
   const [justAdded, setJustAdded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  const isAvailable = item.availability === "Available";
+  const isAvailable = item.availability === "Available" && storeSettings.storeOpen;
   const inCartQty = getItemQuantity(item.id);
   const priceRangeText = formatPriceRange(item.minPrice, item.maxPrice, item.unit);
-  const imageSrc = getProductImageSrc(item.id, item.category);
+  const resolvedImageSrc = imgFailed
+    ? DEFAULT_PRODUCT_IMAGE
+    : getProductImageSrc(item.id, item.category, item.imageUrl);
   const step = isKgUnit(item.unit)
     ? ORDER_CONFIG.defaultQuantityStepKg
     : ORDER_CONFIG.defaultQuantityStepUnit;
+  const descriptionText = item.description || item.notes;
 
   const handleAddToCart = () => {
     if (!isAvailable) return;
@@ -54,12 +58,13 @@ export function ProductCard({ item }: ProductCardProps) {
       <div>
         <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#EDF2EE] bg-[#F4F7F4] dark:border-[#243229] dark:bg-[#0F1612]">
           <Image
-            src={imageSrc}
+            src={resolvedImageSrc}
             alt={item.name}
             width={640}
             height={480}
+            onError={() => setImgFailed(true)}
             className={`h-full w-full object-cover ${
-              isAvailable ? "" : "grayscale contrast-90 opacity-75"
+              item.availability === "Available" ? "" : "grayscale contrast-90 opacity-75"
             }`}
           />
           <span className="absolute left-2.5 top-2.5 rounded bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#202B24] shadow-2xs dark:bg-[#16201A]/95 dark:text-[#ECF2EE]">
@@ -67,7 +72,7 @@ export function ProductCard({ item }: ProductCardProps) {
           </span>
           <span
             className={`absolute right-2.5 top-2.5 rounded px-2 py-0.5 text-[11px] font-semibold shadow-2xs ${
-              isAvailable
+              item.availability === "Available"
                 ? "bg-[#16834A] text-white"
                 : "bg-zinc-700 text-zinc-100"
             }`}
@@ -99,16 +104,16 @@ export function ProductCard({ item }: ProductCardProps) {
             ) : null}
           </div>
 
-          {item.notes ? (
+          {descriptionText ? (
             <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
-              {item.notes}
+              {descriptionText}
             </p>
           ) : null}
         </div>
       </div>
 
       <div className="border-t border-[#EDF2EE] bg-[#F8FAF8] p-4 dark:border-[#243229] dark:bg-[#131C16]">
-        {isAvailable ? (
+        {item.availability === "Available" ? (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <QuantitySelector
@@ -117,6 +122,7 @@ export function ProductCard({ item }: ProductCardProps) {
                 step={step}
                 ariaLabelPrefix={item.name}
                 onChange={setQuantity}
+                disabled={!storeSettings.storeOpen}
                 size="sm"
               />
               <span className="text-xs font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
@@ -127,13 +133,16 @@ export function ProductCard({ item }: ProductCardProps) {
             <button
               type="button"
               onClick={handleAddToCart}
-              className={`flex min-h-[40px] w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] ${
+              disabled={!storeSettings.storeOpen}
+              className={`flex min-h-[40px] w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-400 ${
                 justAdded
                   ? "bg-[#105C37] text-white"
                   : "bg-[#16834A] text-white hover:bg-[#105C37]"
               }`}
             >
-              {justAdded ? (
+              {!storeSettings.storeOpen ? (
+                "Store Ordering Paused"
+              ) : justAdded ? (
                 <>
                   <Check className="h-4 w-4" aria-hidden="true" />
                   Added {quantity} {item.unit.toUpperCase()}

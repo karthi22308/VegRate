@@ -1,16 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/src/config/site";
-import { getPriceDataset } from "@/src/lib/prices";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.siteUrl.replace(/\/$/, "");
-  const dataset = getPriceDataset();
-  const lastModified =
-    dataset.status === "ready" && dataset.data.lastUpdated
-      ? new Date(dataset.data.lastUpdated)
-      : new Date();
+  const lastModified = new Date();
 
   return [
     {
@@ -30,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/track-order`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/privacy-policy`,

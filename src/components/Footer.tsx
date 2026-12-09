@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { SITE_CONFIG } from "@/src/config/site";
+import { useCart } from "@/src/context/CartContext";
 import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
+  const { storeSettings } = useCart();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -16,8 +20,8 @@ export function Footer() {
               {SITE_CONFIG.description}
             </p>
             <p className="mt-3 text-xs font-medium text-[#105C37] dark:text-[#6EE7A0]">
-              Minimum wholesale order: {ORDER_CONFIG.minimumOrderWeightKg}{" "}
-              {ORDER_CONFIG.weightUnit}. Orders are confirmed by VegRate prior to dispatch.
+              Minimum wholesale order: {storeSettings.minimumOrderQuantityKg}{" "}
+              {ORDER_CONFIG.weightUnit}. Live rates and order tracking available online.
             </p>
           </div>
 
@@ -60,10 +64,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#how-ordering-works"
+                  href="/track-order"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  How Ordering Works
+                  Track Order
                 </Link>
               </li>
             </ul>
@@ -120,6 +124,12 @@ export function Footer() {
               className="transition-colors hover:text-[#16834A] dark:hover:text-[#34C776]"
             >
               Terms and Conditions
+            </Link>
+            <Link
+              href="/admin"
+              className="text-[#68736B]/80 transition-colors hover:text-[#16834A] dark:text-[#A1B0A6]/80 dark:hover:text-[#34C776]"
+            >
+              Admin Login
             </Link>
           </div>
         </div>

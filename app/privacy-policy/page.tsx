@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "VegRate privacy policy explaining how wholesale customer order and business contact details are collected and protected.",
+    "VegRate privacy policy explaining how wholesale customer order, invoice tracking, and payment details are collected and protected.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -34,34 +34,36 @@ export default function PrivacyPolicyPage() {
                 1. Business &amp; Order Information Collected
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                When you submit a wholesale order request on VegRate, we collect the
-                contact person&apos;s name, business or hotel name, mobile number, email
-                address, delivery address, city, district, PIN code, optional GSTIN,
-                preferred delivery date, and requested vegetable quantities.
+                When you place a wholesale order on VegRate, we collect the contact
+                person&apos;s name, business or hotel name, mobile number, email address,
+                delivery address, city, district, PIN code, optional GSTIN, preferred
+                delivery date, and requested vegetable quantities.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                2. How Order Data Is Used &amp; Stored
+                2. How Order &amp; Payment Data Is Used
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Order details are stored in private cloud storage accessible only to
-                VegRate operations for reviewing availability, confirming wholesale
-                pricing, arranging delivery, and generating internal order dispatch
-                sheets. We do not sell customer data or expose order records publicly.
+                Order records are stored in private cloud storage accessible only to
+                authorized VegRate administrators for order fulfillment, delivery
+                status updates, and payment reconciliation. Public invoice tracking
+                requires both your invoice number and registered mobile number and
+                never exposes private address, email, or payment credentials.
               </p>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-[#105C37] dark:text-[#34C776]">
-                3. Browser Storage
+                3. Browser Storage &amp; Security Cookies
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
                 VegRate uses browser <code className="font-mono text-xs">localStorage</code>{" "}
-                to preserve your active shopping cart and theme preference across page
-                refreshes, and <code className="font-mono text-xs">sessionStorage</code>{" "}
-                for your latest order confirmation screen.
+                to preserve your shopping cart and theme preference, and{" "}
+                <code className="font-mono text-xs">sessionStorage</code> for your
+                latest order confirmation screen. Administrator sessions use secure
+                HttpOnly cookies.
               </p>
             </section>
 

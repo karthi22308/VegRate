@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".test-dist",
+    "rootDir": ".",
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "tests/**/*.ts",
+    "src/lib/server/**/*.ts",
+    "src/lib/prices.ts",
+    "src/lib/productImages.ts",
+    "src/lib/validation.ts",
+    "src/types/**/*.ts"
+  ]
+}

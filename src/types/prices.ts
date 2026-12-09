@@ -4,10 +4,14 @@ export interface VegetablePrice {
   id: string;
   name: string;
   category: string;
+  description?: string;
   price: number;
   unit: string;
   updatedAt: string;
   availability: ProductAvailability;
+  imageUrl?: string;
+  displayOrder?: number;
+  isVisible?: boolean;
   minPrice: number | null;
   maxPrice: number | null;
   notes: string | null;
@@ -29,4 +33,9 @@ export type PriceDatasetLoadResult =
   | { status: "empty"; data: PriceDataset }
   | { status: "error"; error: string };
 
-export type SortOption = "name-asc" | "name-desc" | "price-asc" | "price-desc";
+export type SortOption =
+  | "display-order"
+  | "name-asc"
+  | "name-desc"
+  | "price-asc"
+  | "price-desc";

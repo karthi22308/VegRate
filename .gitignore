@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,8 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.test-dist/
 
-# VegRate Azure Functions & local private orders/exports (never commit order data or secrets)
+# VegRate local development data, Azure Functions & exports (never commit order data or secrets)
+/.local-data/
 /api/node_modules/
 /api/dist/
 /api/.local-orders/

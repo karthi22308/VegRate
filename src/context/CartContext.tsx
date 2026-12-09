@@ -4,7 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from "react";
 import { ORDER_CONFIG } from "@/src/config/order";
@@ -14,17 +16,23 @@ import {
   parseStoredCart,
   reconcileCartWithCatalog,
 } from "@/src/lib/cart";
-import { getPriceDataset } from "@/src/lib/prices";
 import type {
   CartItem,
   CartTotals,
   ConfirmedOrderResponse,
 } from "@/src/types/order";
 import type { VegetablePrice } from "@/src/types/prices";
+import type { StoreSettings } from "@/src/types/v2";
+
+export type SettingsLoadStatus = "ready" | "loading" | "error";
 
 interface CartContextValue {
   items: CartItem[];
   totals: CartTotals;
+  storeSettings: StoreSettings;
+  settingsStatus: SettingsLoadStatus;
+  settingsError: string | null;
+  refreshStoreSettings: () => Promise<void>;
   isHydrated: boolean;
   isDrawerOpen: boolean;
   lastConfirmedOrder: ConfirmedOrderResponse | null;
@@ -35,9 +43,20 @@ interface CartContextValue {
   stepItemQuantity: (productId: string, delta: number) => void;
   removeItem: (productId: string) => void;
   clearCart: () => void;
+  reconcileWithProducts: (products: VegetablePrice[]) => void;
   setConfirmedOrder: (order: ConfirmedOrderResponse | null) => void;
   getItemQuantity: (productId: string) => number;
 }
+
+const DEFAULT_SETTINGS: StoreSettings = {
+  schemaVersion: 1,
+  minimumOrderQuantityKg: ORDER_CONFIG.fallbackMinimumOrderWeightKg,
+  currency: "INR",
+  allowCashOnDelivery: true,
+  allowRazorpay: true,
+  storeOpen: true,
+  updatedAt: "",
+};
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -51,11 +70,6 @@ let cachedParsedCart: CartItem[] = EMPTY_ITEMS;
 let cachedRawOrder: string | null | undefined;
 let cachedParsedOrder: ConfirmedOrderResponse | null = null;
 let drawerOpenState = false;
-
-function getCatalogProducts(): VegetablePrice[] {
-  const dataset = getPriceDataset();
-  return dataset.status === "ready" ? dataset.data.products : [];
-}
 
 function subscribeCart(onStoreChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
@@ -79,9 +93,7 @@ function getClientCartSnapshot(): CartItem[] {
       return cachedParsedCart;
     }
     cachedRawCart = raw;
-    const parsed = parseStoredCart(raw);
-    const reconciled = reconcileCartWithCatalog(parsed, getCatalogProducts());
-    cachedParsedCart = reconciled;
+    cachedParsedCart = parseStoredCart(raw);
     return cachedParsedCart;
   } catch {
     return EMPTY_ITEMS;
@@ -156,7 +168,27 @@ function subscribeNoop(): () => void {
   return () => {};
 }
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+interface CartProviderProps {
+  children: React.ReactNode;
+  initialSettings?: StoreSettings | null;
+  initialSettingsError?: string | null;
+}
+
+export function CartProvider({
+  children,
+  initialSettings,
+  initialSettingsError = null,
+}: CartProviderProps) {
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(
+    initialSettings ?? DEFAULT_SETTINGS
+  );
+  const [settingsStatus, setSettingsStatus] = useState<SettingsLoadStatus>(
+    initialSettingsError ? "error" : initialSettings ? "ready" : "loading"
+  );
+  const [settingsError, setSettingsError] = useState<string | null>(
+    initialSettingsError
+  );
+
   const items = useSyncExternalStore(
     subscribeCart,
     getClientCartSnapshot,
@@ -178,6 +210,94 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     getServerOrderSnapshot
   );
 
+  const reconcileWithProducts = useCallback((products: VegetablePrice[]) => {
+    if (!Array.isArray(products) || products.length === 0) return;
+    const current = getClientCartSnapshot();
+    if (current.length === 0) return;
+    const reconciled = reconcileCartWithCatalog(current, products);
+    if (JSON.stringify(reconciled) !== JSON.stringify(current)) {
+      writeCartSnapshot(reconciled);
+    }
+  }, []);
+
+  const refreshStoreSettings = useCallback(async () => {
+    try {
+      const res = await fetch(ORDER_CONFIG.settingsEndpoint, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        throw new Error("Could not load live store configuration.");
+      }
+      const data = (await res.json()) as StoreSettings;
+      if (
+        typeof data.minimumOrderQuantityKg === "number" &&
+        data.minimumOrderQuantityKg > 0
+      ) {
+        setStoreSettings(data);
+        setSettingsStatus("ready");
+        setSettingsError(null);
+      }
+    } catch {
+      setSettingsStatus("error");
+      setSettingsError(
+        `Unable to retrieve live store settings. Using safe fallback of ${ORDER_CONFIG.fallbackMinimumOrderWeightKg} KG minimum until connection is restored.`
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function syncLiveCatalogAndSettings() {
+      try {
+        const [settingsRes, catalogRes] = await Promise.all([
+          fetch(ORDER_CONFIG.settingsEndpoint, { cache: "no-store" }),
+          fetch(ORDER_CONFIG.catalogEndpoint, { cache: "no-store" }),
+        ]);
+
+        if (!active) return;
+
+        if (settingsRes.ok) {
+          const settingsData = (await settingsRes.json()) as StoreSettings;
+          if (
+            typeof settingsData.minimumOrderQuantityKg === "number" &&
+            settingsData.minimumOrderQuantityKg > 0
+          ) {
+            setStoreSettings(settingsData);
+            setSettingsStatus("ready");
+            setSettingsError(null);
+          }
+        } else if (!initialSettings) {
+          setSettingsStatus("error");
+          setSettingsError(
+            `Unable to retrieve live store settings. Using fallback ${ORDER_CONFIG.fallbackMinimumOrderWeightKg} KG minimum.`
+          );
+        }
+
+        if (catalogRes.ok) {
+          const catalogData = (await catalogRes.json()) as {
+            products?: VegetablePrice[];
+          };
+          if (Array.isArray(catalogData.products)) {
+            reconcileWithProducts(catalogData.products);
+          }
+        }
+      } catch {
+        if (!active) return;
+        if (!initialSettings) {
+          setSettingsStatus("error");
+          setSettingsError(
+            `Unable to retrieve live store settings. Using fallback ${ORDER_CONFIG.fallbackMinimumOrderWeightKg} KG minimum.`
+          );
+        }
+      }
+    }
+
+    syncLiveCatalogAndSettings();
+    return () => {
+      active = false;
+    };
+  }, [initialSettings, reconcileWithProducts]);
+
   const openDrawer = useCallback(() => {
     drawerOpenState = true;
     window.dispatchEvent(new Event(DRAWER_EVENT));
@@ -190,7 +310,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (product: VegetablePrice, quantity: number): boolean => {
-      if (product.availability !== "Available") {
+      if (product.availability !== "Available" || product.isVisible === false) {
         return false;
       }
       const cleanQty = normalizeQuantity(quantity);
@@ -206,6 +326,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     category: product.category,
                     unit: product.unit,
                     unitPrice: product.price,
+                    imageUrl: product.imageUrl,
                     availability: product.availability,
                     quantity: normalizeQuantity(item.quantity + cleanQty),
                   }
@@ -219,6 +340,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 category: product.category,
                 unit: product.unit,
                 unitPrice: product.price,
+                imageUrl: product.imageUrl,
                 availability: product.availability,
                 quantity: cleanQty,
               },
@@ -296,12 +418,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [items]
   );
 
-  const totals = useMemo(() => calculateCartTotals(items), [items]);
+  const totals = useMemo(
+    () => calculateCartTotals(items, storeSettings.minimumOrderQuantityKg),
+    [items, storeSettings.minimumOrderQuantityKg]
+  );
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
       totals,
+      storeSettings,
+      settingsStatus,
+      settingsError,
+      refreshStoreSettings,
       isHydrated,
       isDrawerOpen,
       lastConfirmedOrder,
@@ -312,12 +441,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       stepItemQuantity,
       removeItem,
       clearCart,
+      reconcileWithProducts,
       setConfirmedOrder,
       getItemQuantity,
     }),
     [
       items,
       totals,
+      storeSettings,
+      settingsStatus,
+      settingsError,
+      refreshStoreSettings,
       isHydrated,
       isDrawerOpen,
       lastConfirmedOrder,
@@ -328,6 +462,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       stepItemQuantity,
       removeItem,
       clearCart,
+      reconcileWithProducts,
       setConfirmedOrder,
       getItemQuantity,
     ]

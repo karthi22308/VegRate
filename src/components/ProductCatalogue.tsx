@@ -1,8 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, PackageX, RotateCcw, ShoppingCart } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  PackageX,
+  RotateCcw,
+  ShoppingCart,
+} from "lucide-react";
 import { useCart } from "@/src/context/CartContext";
 import { filterAndSortProducts, formatINR } from "@/src/lib/prices";
 import type { PriceDatasetLoadResult, SortOption } from "@/src/types/prices";
@@ -53,11 +60,23 @@ export function ProductCatalogue({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Vegetables");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [sortBy, setSortBy] = useState<SortOption>("name-asc");
-  const { totals, openDrawer } = useCart();
+  const [sortBy, setSortBy] = useState<SortOption>("display-order");
+  const {
+    totals,
+    storeSettings,
+    settingsError,
+    openDrawer,
+    reconcileWithProducts,
+  } = useCart();
 
   const readyData =
     datasetResult.status === "ready" ? datasetResult.data : null;
+
+  useEffect(() => {
+    if (readyData) {
+      reconcileWithProducts(readyData.products);
+    }
+  }, [readyData, reconcileWithProducts]);
 
   const countsByCategory = useMemo(() => {
     if (!readyData) return {};
@@ -81,13 +100,13 @@ export function ProductCatalogue({
     searchQuery.trim() !== "" ||
     selectedCategory !== "All Vegetables" ||
     onlyAvailable ||
-    sortBy !== "name-asc";
+    sortBy !== "display-order";
 
   const handleClearFilters = () => {
     setSearchQuery("");
     setSelectedCategory("All Vegetables");
     setOnlyAvailable(false);
-    setSortBy("name-asc");
+    setSortBy("display-order");
   };
 
   return (
@@ -105,8 +124,8 @@ export function ProductCatalogue({
               Order Fresh Produce in Bulk
             </h2>
             <p className="mt-1.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Select quantities in kilograms and add items to your wholesale cart
-              (100 KG minimum total order).
+              Select quantities in kilograms and add items to your wholesale cart (
+              {storeSettings.minimumOrderQuantityKg} KG minimum total order).
             </p>
           </div>
 
@@ -119,7 +138,8 @@ export function ProductCatalogue({
               >
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  {totals.totalWeightKg} KG &middot; {formatINR(totals.estimatedTotal)}
+                  {totals.totalWeightKg} KG &middot;{" "}
+                  {formatINR(totals.estimatedTotal)}
                 </span>
               </button>
               <Link
@@ -132,6 +152,35 @@ export function ProductCatalogue({
             </div>
           ) : null}
         </div>
+
+        {!storeSettings.storeOpen ? (
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <span>
+              Wholesale ordering is currently paused by the store administrator. You
+              can review live rates below or contact our wholesale desk.
+            </span>
+          </div>
+        ) : null}
+
+        {settingsError ? (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <span>{settingsError}</span>
+          </div>
+        ) : null}
 
         <div className="mt-5">
           <MinimumOrderIndicator totals={totals} />
@@ -169,11 +218,8 @@ export function ProductCatalogue({
               No vegetable price entries published yet
             </h3>
             <p className="mt-1 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Add rows to the &ldquo;Prices&rdquo; sheet in{" "}
-              <code className="rounded bg-[#F8FAF8] px-1.5 py-0.5 font-mono text-xs dark:bg-[#0F1612]">
-                data/prices.xlsx
-              </code>{" "}
-              and run the conversion script to populate the catalogue.
+              Wholesale products and rates can be added and published anytime from
+              the VegRate Admin Dashboard.
             </p>
           </div>
         ) : (

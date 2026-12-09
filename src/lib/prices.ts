@@ -1,4 +1,3 @@
-import rawDataset from "@/src/data/generated-prices.json";
 import type {
   PriceDataset,
   PriceDatasetLoadResult,
@@ -22,28 +21,28 @@ function isValidProduct(item: unknown): item is VegetablePrice {
     typeof candidate.unit === "string" &&
     candidate.unit.trim().length > 0 &&
     typeof candidate.updatedAt === "string" &&
-    (candidate.availability === "Available" || candidate.availability === "Unavailable")
+    (candidate.availability === "Available" ||
+      candidate.availability === "Unavailable")
   );
 }
 
 /**
- * Validate and normalize the generated JSON price dataset at build/render time.
+ * Validate and normalize a live catalog payload from Azure Blob Storage / API.
  * Never fabricates fallback market prices when data is missing or malformed.
  */
-export function getPriceDataset(overrideInput?: unknown): PriceDatasetLoadResult {
-  const candidate = overrideInput === undefined ? rawDataset : overrideInput;
-  if (!candidate || typeof candidate !== "object") {
+export function getPriceDataset(input: unknown): PriceDatasetLoadResult {
+  if (!input || typeof input !== "object") {
     return {
       status: "error",
-      error: "Price data file is missing or unreadable. Re-run the Excel conversion pipeline.",
+      error: "Live wholesale catalogue data is missing or unreadable.",
     };
   }
 
-  const obj = candidate as Record<string, unknown>;
+  const obj = input as Record<string, unknown>;
   if (!Array.isArray(obj.products)) {
     return {
       status: "error",
-      error: "Price data format is invalid: missing product list.",
+      error: "Catalogue format is invalid: missing product list.",
     };
   }
 
@@ -51,23 +50,25 @@ export function getPriceDataset(overrideInput?: unknown): PriceDatasetLoadResult
   if (obj.products.length > 0 && validProducts.length === 0) {
     return {
       status: "error",
-      error: "All entries in the price dataset failed integrity checks.",
+      error: "All entries in the product catalogue failed integrity checks.",
     };
   }
 
   const categories = Array.from(new Set(validProducts.map((p) => p.category)));
 
   const lastUpdated =
-    typeof obj.lastUpdated === "string" && !Number.isNaN(Date.parse(obj.lastUpdated))
+    typeof obj.lastUpdated === "string" &&
+    !Number.isNaN(Date.parse(obj.lastUpdated))
       ? obj.lastUpdated
       : validProducts[0]?.updatedAt ?? "";
 
   const dataset: PriceDataset = {
-    schemaVersion: typeof obj.schemaVersion === "number" ? obj.schemaVersion : 1,
-    source: typeof obj.source === "string" ? obj.source : "excel-workbook",
+    schemaVersion: typeof obj.schemaVersion === "number" ? obj.schemaVersion : 2,
+    source: typeof obj.source === "string" ? obj.source : "blob-catalog",
     lastUpdated,
     totalProducts: validProducts.length,
-    availableCount: validProducts.filter((p) => p.availability === "Available").length,
+    availableCount: validProducts.filter((p) => p.availability === "Available")
+      .length,
     categories,
     isSampleData: Boolean(obj.isSampleData),
     products: validProducts,
@@ -156,7 +157,10 @@ export function filterAndSortProducts(
   const query = options.searchQuery.trim().toLowerCase();
 
   const filtered = products.filter((item) => {
-    if (options.selectedCategory !== "All Vegetables" && item.category !== options.selectedCategory) {
+    if (
+      options.selectedCategory !== "All Vegetables" &&
+      item.category !== options.selectedCategory
+    ) {
       return false;
     }
     if (options.onlyAvailable && item.availability !== "Available") {
@@ -165,14 +169,20 @@ export function filterAndSortProducts(
     if (query) {
       const nameMatch = item.name.toLowerCase().includes(query);
       const categoryMatch = item.category.toLowerCase().includes(query);
-      const notesMatch = item.notes?.toLowerCase().includes(query) ?? false;
-      return nameMatch || categoryMatch || notesMatch;
+      const descMatch =
+        (item.description ?? item.notes ?? "").toLowerCase().includes(query);
+      return nameMatch || categoryMatch || descMatch;
     }
     return true;
   });
 
   return [...filtered].sort((a, b) => {
     switch (options.sortBy) {
+      case "display-order":
+        return (
+          (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999) ||
+          a.name.localeCompare(b.name)
+        );
       case "name-asc":
         return a.name.localeCompare(b.name);
       case "name-desc":

@@ -1,69 +1,47 @@
-name: VegRate Excel-to-JSON Build and Azure Deploy
+name: VegRate Build, Test, and Azure App Service Deploy
 
 on:
   push:
     branches:
       - main
     paths:
-      - "data/prices.xlsx"
-      - "scripts/**"
       - "app/**"
       - "src/**"
-      - "api/**"
       - "public/**"
+      - "tests/**"
+      - "scripts/hash-admin-password.mjs"
       - "package.json"
       - "package-lock.json"
       - "next.config.ts"
+      - "proxy.ts"
+      - "tsconfig.json"
       - ".github/workflows/deploy-vegrate.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "data/prices.xlsx"
-      - "scripts/**"
       - "app/**"
       - "src/**"
-      - "api/**"
       - "public/**"
+      - "tests/**"
       - "package.json"
       - "package-lock.json"
       - "next.config.ts"
+      - "proxy.ts"
+      - "tsconfig.json"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate-build-and-deploy:
-    name: Validate Excel, Build Static Site & API, Deploy
+  build-test-and-deploy:
+    name: Lint, Typecheck, Test, Build Standalone & Deploy
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: "scripts/requirements.txt"
-
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip && pip install -r scripts/requirements.txt
-
-      - name: Run Python pipeline & order export unit tests
-        run: |
-          python -m unittest scripts/test_convert_prices.py -v
-          python -m unittest scripts/test_export_orders.py -v
-
-      - name: Validate and convert data/prices.xlsx to JSON
-        run: python scripts/convert_prices.py
-
-      - name: Verify generated-prices.json exists and is valid JSON
-        run: |
-          test -s src/data/generated-prices.json
-          python -c "import json; data = json.load(open('src/data/generated-prices.json', encoding='utf-8')); assert data['totalProducts'] > 0; print('Verified products:', data['totalProducts'])"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -71,74 +49,72 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - name: Install Frontend Node.js dependencies
+      - name: Install Node.js dependencies
         run: npm ci
 
-      - name: Sync API data, lint, typecheck, and build static export
-        run: |
-          npm run sync:api
-          npm run lint
-          npx tsc --noEmit
-          npm run build
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run automated unit & integration tests
+        run: npm test
+
+      - name: Build Next.js standalone server
+        run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://vegrate.example' }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL || '' }}
           NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE || '' }}
           NEXT_PUBLIC_CONTACT_ADDRESS: ${{ vars.NEXT_PUBLIC_CONTACT_ADDRESS || '' }}
-          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || '' }}
 
-      - name: Install, build, and test Azure Functions API
+      - name: Package Next.js standalone artifact
         run: |
-          npm --prefix api ci
-          npm --prefix api test
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          cp -r .next/static .next/standalone/.next/static
+          test -f .next/standalone/server.js
 
-      - name: Verify no Excel or private order files exist in static build output
+      - name: Verify no secrets or legacy Excel files in standalone output
         run: |
-          if find out -iname "*.xlsx" | grep -q .; then
-            echo "ERROR: .xlsx file found inside static export output!"
+          if find .next/standalone -iname "*.xlsx" | grep -q .; then
+            echo "ERROR: .xlsx file found inside standalone build output!"
             exit 1
           fi
-          if find out -iname "*active-orders*" | grep -q .; then
-            echo "ERROR: active-orders file found inside static export output!"
+          if find .next/standalone -maxdepth 2 -name ".env*" | grep -q .; then
+            echo "ERROR: .env file found inside standalone build output!"
             exit 1
           fi
-          test -f out/index.html
-          test -f out/cart.html
-          test -f out/checkout.html
-          echo "Static export verified in out/."
+          echo "Standalone bundle verified."
 
-      - name: Upload static site artifact
+      - name: Upload standalone artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vegrate-static-out
-          path: out/
+          name: vegrate-standalone
+          path: .next/standalone/
           retention-days: 14
 
-      - name: Deploy to Azure Static Web Apps (Frontend + Managed API)
-        if: ${{ github.event_name != 'pull_request' && secrets.AZURE_STATIC_WEB_APPS_API_TOKEN != '' }}
-        uses: Azure/static-web-apps-deploy@v1
+      - name: Deploy to Azure App Service
+        if: ${{ github.event_name != 'pull_request' && secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' && vars.AZURE_WEBAPP_NAME != '' }}
+        uses: azure/webapps-deploy@v3
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: "upload"
-          app_location: "out"
-          api_location: "api"
-          skip_app_build: true
-          skip_api_build: false
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .next/standalone
 
       - name: Report build and deployment status
         if: always()
         run: |
           {
-            echo "## VegRate Pipeline Summary"
-            echo "- Excel validation, JSON sync & Python tests: **Succeeded**"
-            echo "- ESLint, TypeScript check & Next.js static build: **Succeeded**"
-            echo "- Azure Functions API build & tests: **Succeeded**"
+            echo "## VegRate V2 Pipeline Summary"
+            echo "- ESLint, TypeScript check & automated tests: **Executed**"
+            echo "- Next.js standalone Node.js build: **Executed**"
             if [ "${{ github.event_name }}" = "pull_request" ]; then
-              echo "- Azure deployment: **Skipped (pull request build)**"
-            elif [ -z "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}" ]; then
-              echo "- Azure deployment: **Skipped (AZURE_STATIC_WEB_APPS_API_TOKEN secret not configured)**"
+              echo "- Azure App Service deployment: **Skipped (pull request build)**"
+            elif [ -z "${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}" ] || [ -z "${{ vars.AZURE_WEBAPP_NAME }}" ]; then
+              echo "- Azure App Service deployment: **Skipped (configure AZURE_WEBAPP_NAME variable and AZURE_WEBAPP_PUBLISH_PROFILE secret)**"
             else
-              echo "- Azure deployment: **Executed**"
+              echo "- Azure App Service deployment: **Executed**"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

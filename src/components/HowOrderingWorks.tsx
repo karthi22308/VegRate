@@ -1,30 +1,35 @@
-import { ClipboardList, PhoneCall, ShoppingBasket } from "lucide-react";
-import { ORDER_CONFIG } from "@/src/config/order";
+"use client";
 
-const STEPS = [
-  {
-    step: "01",
-    icon: ShoppingBasket,
-    title: "Select Wholesale Quantities",
-    description: `Browse today's published rates, choose quantities in kilograms, and build a cart of at least ${ORDER_CONFIG.minimumOrderWeightKg} KG across your selected vegetables.`,
-  },
-  {
-    step: "02",
-    icon: ClipboardList,
-    title: "Submit Business & Delivery Details",
-    description:
-      "Enter your hotel, restaurant, catering, or retail business contact details and delivery address in Tamil Nadu.",
-  },
-  {
-    step: "03",
-    icon: PhoneCall,
-    title: "Wholesale Confirmation & Dispatch",
-    description:
-      "You receive an order reference number immediately. Our team reviews stock, confirms final pricing, and arranges delivery.",
-  },
-];
+import { ClipboardList, PhoneCall, ShoppingBasket } from "lucide-react";
+import { useCart } from "@/src/context/CartContext";
 
 export function HowOrderingWorks() {
+  const { storeSettings } = useCart();
+  const minKg = storeSettings.minimumOrderQuantityKg;
+
+  const steps = [
+    {
+      step: "01",
+      icon: ShoppingBasket,
+      title: "Select Wholesale Quantities",
+      description: `Browse live published rates, choose quantities in kilograms, and build a cart of at least ${minKg} KG across your selected vegetables.`,
+    },
+    {
+      step: "02",
+      icon: ClipboardList,
+      title: "Checkout & Payment Choice",
+      description:
+        "Enter your hotel, restaurant, catering, or retail delivery address in Tamil Nadu and pay online via Razorpay or Cash on Delivery.",
+    },
+    {
+      step: "03",
+      icon: PhoneCall,
+      title: "Invoice & Live Delivery Tracking",
+      description:
+        "Receive a unique invoice number immediately and track order confirmation, preparation, dispatch, and delivery progress online.",
+    },
+  ];
+
   return (
     <section
       id="how-ordering-works"
@@ -36,7 +41,7 @@ export function HowOrderingWorks() {
             How Ordering Works
           </span>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-            Simple B2B wholesale order request workflow
+            Simple B2B wholesale order workflow
           </h2>
           <p className="mt-2 text-sm text-[#68736B] sm:text-base dark:text-[#A1B0A6]">
             Designed for rapid daily ordering by commercial kitchens and produce buyers.
@@ -44,7 +49,7 @@ export function HowOrderingWorks() {
         </div>
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {STEPS.map((item) => {
+          {steps.map((item) => {
             const Icon = item.icon;
             return (
               <div

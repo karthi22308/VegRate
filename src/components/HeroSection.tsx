@@ -1,38 +1,46 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, IndianRupee, PackageCheck, PhoneCall, Scale } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
-
-const CORE_BENEFITS = [
-  {
-    icon: IndianRupee,
-    title: "Wholesale Pricing",
-    description:
-      "Transparent daily wholesale rates per kilogram published directly from our updated price sheet.",
-  },
-  {
-    icon: PackageCheck,
-    title: "Bulk Order Convenience",
-    description:
-      "Select multiple vegetables in kilogram quantities in one cart to meet the 100 KG minimum order.",
-  },
-  {
-    icon: PhoneCall,
-    title: "Direct Business Enquiries",
-    description:
-      "Every submitted wholesale order is reviewed directly by our desk to confirm availability and dispatch.",
-  },
-];
+import { useCart } from "@/src/context/CartContext";
 
 export function HeroSection() {
+  const { storeSettings } = useCart();
+  const minKg = storeSettings.minimumOrderQuantityKg;
+
+  const coreBenefits = [
+    {
+      icon: IndianRupee,
+      title: "Live Wholesale Pricing",
+      description:
+        "Transparent wholesale rates per kilogram updated live by our procurement desk.",
+    },
+    {
+      icon: PackageCheck,
+      title: "Bulk Order Convenience",
+      description: `Select multiple vegetables in kilogram quantities in one cart to meet the ${minKg} KG minimum order.`,
+    },
+    {
+      icon: PhoneCall,
+      title: "Flexible Payment & Tracking",
+      description:
+        "Pay online via Razorpay or Cash on Delivery, and track your invoice status step by step.",
+    },
+  ];
+
   return (
     <section className="border-b border-[#DDE6DF] bg-white dark:border-[#28382E] dark:bg-[#16201A]">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-md border border-[#CBE3D3] bg-[#EAF6EE] px-3 py-1.5 text-xs font-semibold text-[#105C37] dark:border-[#28513A] dark:bg-[#1B3325] dark:text-[#6EE7A0]">
-              <Scale className="h-3.5 w-3.5 text-[#16834A] dark:text-[#34C776]" aria-hidden="true" />
-              Minimum order: {ORDER_CONFIG.minimumOrderWeightKg} {ORDER_CONFIG.weightUnit}
+              <Scale
+                className="h-3.5 w-3.5 text-[#16834A] dark:text-[#34C776]"
+                aria-hidden="true"
+              />
+              Minimum order: {minKg} {ORDER_CONFIG.weightUnit}
             </div>
 
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#202B24] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12] dark:text-[#ECF2EE]">
@@ -53,17 +61,17 @@ export function HeroSection() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/cart"
+                href="/track-order"
                 className="inline-flex min-h-[48px] items-center justify-center rounded-md border border-[#CBD8CF] bg-[#F8FAF8] px-6 py-3 text-base font-semibold text-[#202B24] transition-colors hover:border-[#16834A] hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:border-[#28382E] dark:bg-[#1D2A22] dark:text-[#ECF2EE] dark:hover:border-[#34C776] dark:hover:bg-[#23362B] dark:hover:text-[#6EE7A0]"
               >
-                View Cart
+                Track Order
               </Link>
             </div>
 
             <p className="mt-4 text-xs font-medium text-[#68736B] dark:text-[#A1B0A6]">
               Combine any kg-priced vegetables in your cart to reach{" "}
               <span className="font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                {ORDER_CONFIG.minimumOrderWeightKg} {ORDER_CONFIG.weightUnit}
+                {minKg} {ORDER_CONFIG.weightUnit}
               </span>{" "}
               minimum order weight before checkout.
             </p>
@@ -82,7 +90,7 @@ export function HeroSection() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DDE6DF] bg-[#F8FAF8] px-4 py-2.5 text-xs font-medium text-[#202B24] dark:border-[#28382E] dark:bg-[#1D2A22] dark:text-[#ECF2EE]">
                 <span>Wholesale Produce Supply &middot; Tamil Nadu</span>
                 <span className="font-semibold text-[#105C37] dark:text-[#6EE7A0]">
-                  Minimum Order: {ORDER_CONFIG.minimumOrderWeightKg} KG
+                  Minimum Order: {minKg} KG
                 </span>
               </div>
             </div>
@@ -90,7 +98,7 @@ export function HeroSection() {
         </div>
 
         <div className="mt-10 grid gap-4 border-t border-[#DDE6DF] pt-8 sm:grid-cols-3 lg:gap-6 dark:border-[#28382E]">
-          {CORE_BENEFITS.map((item) => {
+          {coreBenefits.map((item) => {
             const Icon = item.icon;
             return (
               <div

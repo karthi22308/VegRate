@@ -1,22 +1,24 @@
-import orderRules from "./order-rules.json";
-
 export const ORDER_CONFIG = {
-  minimumOrderWeightKg: orderRules.minimumOrderWeightKg,
-  weightUnit: orderRules.weightUnit,
-  defaultQuantityStepKg: orderRules.defaultQuantityStepKg,
-  defaultQuantityStepUnit: orderRules.defaultQuantityStepUnit,
-  initialSelectorQuantity: orderRules.initialSelectorQuantity,
-  minItemQuantity: orderRules.minItemQuantity,
-  maxItemQuantity: orderRules.maxItemQuantity,
-  currency: orderRules.currency,
-  timezone: orderRules.timezone,
+  fallbackMinimumOrderWeightKg: 100,
+  weightUnit: "KG",
+  defaultQuantityStepKg: 5,
+  defaultQuantityStepUnit: 5,
+  initialSelectorQuantity: 10,
+  minItemQuantity: 1,
+  maxItemQuantity: 10000,
+  currency: "INR",
+  timezone: "Asia/Kolkata",
   cartStorageKey: "vegrate-wholesale-cart-v1",
   lastOrderStorageKey: "vegrate-last-order-v1",
-  apiEndpoint: process.env.NEXT_PUBLIC_API_BASE_URL
-    ? `${process.env.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, "")}/api/orders`
-    : "/api/orders",
+  apiEndpoint: "/api/orders",
+  catalogEndpoint: "/api/catalog",
+  settingsEndpoint: "/api/settings",
+  trackEndpoint: "/api/orders/track",
+  razorpayCreateOrderEndpoint: "/api/payments/razorpay/create-order",
+  razorpayVerifyEndpoint: "/api/payments/razorpay/verify",
+  razorpayFailureEndpoint: "/api/payments/razorpay/failure",
   disclaimerText:
-    "Your order request will be reviewed by our team. Final availability, pricing and delivery arrangements will be confirmed by VegRate.",
+    "Your wholesale order is recorded against live VegRate catalogue rates. Delivery scheduling and weighment confirmation will be updated on your order tracking timeline.",
 } as const;
 
 export const TAMIL_NADU_DISTRICTS = [

@@ -17,7 +17,7 @@ export function normalizeQuantity(value: number): number {
 
 export function calculateCartTotals(
   items: CartItem[],
-  minimumOrderKg: number = ORDER_CONFIG.minimumOrderWeightKg
+  minimumOrderKg: number = ORDER_CONFIG.fallbackMinimumOrderWeightKg
 ): CartTotals {
   let totalWeightKg = 0;
   let totalNonKgUnits = 0;
@@ -55,19 +55,21 @@ export function calculateCartTotals(
 }
 
 /**
- * Reconcile stored browser cart items against the authoritative product catalog
- * so prices, names, units, and availability always reflect the latest JSON dataset.
+ * Reconcile stored browser cart items against the live product catalog
+ * so prices, names, units, images, and availability always reflect Blob Storage.
  */
 export function reconcileCartWithCatalog(
   storedItems: CartItem[],
   products: VegetablePrice[]
 ): CartItem[] {
+  if (products.length === 0) return storedItems;
   const byId = new Map(products.map((p) => [p.id, p]));
   const reconciled: CartItem[] = [];
 
   for (const item of storedItems) {
     const authoritative = byId.get(item.productId);
     if (!authoritative) continue;
+    if (authoritative.isVisible === false) continue;
     if (authoritative.availability !== "Available") continue;
     const qty = normalizeQuantity(item.quantity);
     reconciled.push({
@@ -76,6 +78,7 @@ export function reconcileCartWithCatalog(
       category: authoritative.category,
       unit: authoritative.unit,
       unitPrice: authoritative.price,
+      imageUrl: authoritative.imageUrl,
       availability: authoritative.availability,
       quantity: qty,
     });
@@ -102,12 +105,15 @@ export function parseStoredCart(raw: string | null): CartItem[] {
         valid.push({
           productId: obj.productId,
           name: typeof obj.name === "string" ? obj.name : obj.productId,
-          category: typeof obj.category === "string" ? obj.category : "Other Vegetables",
+          category:
+            typeof obj.category === "string" ? obj.category : "Daily Vegetables",
           unit: typeof obj.unit === "string" ? obj.unit : "kg",
           unitPrice:
             typeof obj.unitPrice === "number" && Number.isFinite(obj.unitPrice)
               ? obj.unitPrice
               : 0,
+          imageUrl:
+            typeof obj.imageUrl === "string" ? obj.imageUrl : undefined,
           availability:
             obj.availability === "Unavailable" ? "Unavailable" : "Available",
           quantity: normalizeQuantity(obj.quantity),

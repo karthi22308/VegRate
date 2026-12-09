@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Printer } from "lucide-react";
+import { ArrowRight, CheckCircle2, CreditCard, MapPin, Printer } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { formatINR, formatISTTimestamp, formatPriceWithUnit } from "@/src/lib/prices";
 import type { ConfirmedOrderResponse } from "@/src/types/order";
@@ -15,6 +15,11 @@ export function OrderConfirmation({
   order,
   onStartNewOrder,
 }: OrderConfirmationProps) {
+  const invoiceNumber = order.invoice_number || order.order_id;
+  const deliveryStatus = order.delivery_status || order.status;
+  const paymentMethod = order.payment?.method ?? "COD";
+  const paymentStatus = order.payment?.status ?? "COD Due";
+
   return (
     <div className="mx-auto max-w-4xl">
       <div className="rounded-lg border border-[#16834A]/40 bg-white p-6 shadow-xs sm:p-8 dark:border-[#28513A] dark:bg-[#16201A]">
@@ -24,26 +29,31 @@ export function OrderConfirmation({
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <span className="inline-block rounded bg-[#EAF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]">
-                {order.status}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block rounded bg-[#EAF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]">
+                  {deliveryStatus}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded bg-[#F8FAF8] px-2.5 py-0.5 text-xs font-semibold text-[#202B24] ring-1 ring-[#DDE6DF] dark:bg-[#0F1612] dark:text-[#ECF2EE] dark:ring-[#28382E]">
+                  <CreditCard className="h-3 w-3 text-[#16834A]" aria-hidden="true" />
+                  {paymentMethod === "RAZORPAY" ? "Razorpay Online" : "Cash on Delivery"} &middot; {paymentStatus}
+                </span>
+              </div>
               <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202B24] dark:text-[#ECF2EE]">
-                Wholesale Order Request Received
+                Wholesale Order Confirmed
               </h1>
               <p className="mt-1 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-                Thank you, {order.customer.name}. Our VegRate wholesale team will
-                review your order and contact you shortly to confirm availability,
-                final pricing, and dispatch arrangements.
+                Thank you, {order.customer.name}. Keep your invoice number below to
+                track delivery progress anytime.
               </p>
             </div>
           </div>
 
           <div className="rounded-md border border-[#CBE3D3] bg-[#F8FAF8] px-4 py-3 text-left sm:text-right dark:border-[#28513A] dark:bg-[#0F1612]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-              Order Reference
+              Invoice Number
             </p>
             <p className="mt-0.5 font-mono text-lg font-bold text-[#105C37] dark:text-[#34C776]">
-              {order.order_id}
+              {invoiceNumber}
             </p>
             <p className="mt-0.5 text-xs text-[#68736B] dark:text-[#A1B0A6]">
               {formatISTTimestamp(order.created_at)}
@@ -54,7 +64,7 @@ export function OrderConfirmation({
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-4 text-sm dark:border-[#28382E] dark:bg-[#131C16]">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-              Business &amp; Contact Details
+              Business &amp; Payment Details
             </h2>
             <dl className="mt-3 space-y-1.5 text-sm">
               <div>
@@ -86,6 +96,16 @@ export function OrderConfirmation({
                   <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">GSTIN: </dt>
                   <dd className="inline font-mono text-xs text-[#202B24] dark:text-[#ECF2EE]">
                     {order.customer.gst_number}
+                  </dd>
+                </div>
+              ) : null}
+              {order.payment?.razorpay_payment_id ? (
+                <div>
+                  <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">
+                    Payment Ref:{" "}
+                  </dt>
+                  <dd className="inline font-mono text-xs text-[#105C37] dark:text-[#6EE7A0]">
+                    {order.payment.razorpay_payment_id}
                   </dd>
                 </div>
               ) : null}
@@ -164,8 +184,11 @@ export function OrderConfirmation({
                     : ""}
                   )
                 </td>
-                <td colSpan={3} className="px-4 py-3 text-right text-base font-bold text-[#105C37] tabular-nums dark:text-[#34C776]">
-                  Estimated Total: {formatINR(order.estimated_total)}
+                <td
+                  colSpan={3}
+                  className="px-4 py-3 text-right text-base font-bold text-[#105C37] tabular-nums dark:text-[#34C776]"
+                >
+                  Total Amount: {formatINR(order.estimated_total)}
                 </td>
               </tr>
             </tfoot>
@@ -177,14 +200,24 @@ export function OrderConfirmation({
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#CBD8CF] bg-white px-4 py-2 text-sm font-semibold text-[#202B24] transition-colors hover:bg-[#EAF6EE] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE]"
-          >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            Print Order Request
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#CBD8CF] bg-white px-4 py-2 text-sm font-semibold text-[#202B24] transition-colors hover:bg-[#EAF6EE] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE]"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Print Invoice
+            </button>
+
+            <Link
+              href={`/track-order?invoice=${encodeURIComponent(invoiceNumber)}`}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#16834A]/40 bg-[#EAF6EE] px-4 py-2 text-sm font-semibold text-[#105C37] transition-colors hover:bg-[#D9EFE1] dark:border-[#28513A] dark:bg-[#1B3325] dark:text-[#6EE7A0]"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              Track Delivery Status
+            </Link>
+          </div>
 
           <Link
             href="/#vegetables"

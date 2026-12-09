@@ -10,7 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Vegetables", href: "/#vegetables" },
-  { label: "How Ordering Works", href: "/#how-ordering-works" },
+  { label: "Track Order", href: "/track-order" },
   { label: "Contact", href: "/#contact" },
 ];
 
