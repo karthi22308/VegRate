@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 interface BrandLogoProps {
   href?: string;
@@ -13,11 +16,13 @@ const logoSizes = {
 } as const;
 
 export function BrandLogo({ href = "/", size = "compact" }: BrandLogoProps) {
+  const { t } = useLanguage();
+
   return (
     <Link
       href={href}
       className="inline-flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A]"
-      aria-label="iFresh home"
+      aria-label={t("iFresh home")}
     >
       <Image
         src="/images/ifresh-logo-transparent.png"

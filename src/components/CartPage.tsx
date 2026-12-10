@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 import { isKgUnit } from "@/src/lib/cart";
 import { formatINR, formatPriceWithUnit } from "@/src/lib/prices";
 import { getProductImageSrc } from "@/src/lib/productImages";
@@ -12,6 +13,7 @@ import { OrderSummary } from "./OrderSummary";
 import { QuantitySelector } from "./QuantitySelector";
 
 export function CartPage() {
+  const { language, t } = useLanguage();
   const {
     items,
     totals,
@@ -33,10 +35,10 @@ export function CartPage() {
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Vegetable Catalogue
+              {t("Back to Vegetable Catalogue")}
             </Link>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-              Wholesale Shopping Cart
+              {t("Wholesale Shopping Cart")}
             </h1>
           </div>
 
@@ -47,7 +49,7 @@ export function CartPage() {
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#DDE6DF] bg-white px-3.5 text-sm font-medium text-[#68736B] transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#A1B0A6] dark:hover:bg-red-950/30 dark:hover:text-red-300"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Clear Cart
+              {t("Clear Cart")}
             </button>
           ) : null}
         </div>
@@ -58,7 +60,7 @@ export function CartPage() {
             className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{settingsError}</span>
+            <span>{t(settingsError)}</span>
           </div>
         ) : null}
 
@@ -71,17 +73,16 @@ export function CartPage() {
               aria-hidden="true"
             />
             <h2 className="mt-4 text-lg font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-              Your wholesale cart has no items
+              {t("Your wholesale cart has no items")}
             </h2>
             <p className="mt-1.5 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Browse today&apos;s wholesale vegetable catalogue and select at least{" "}
-              {totals.minimumOrderKg} KG total weight to submit an order.
+              {t("Browse today's wholesale vegetable catalogue and select at least {{kg}} KG total weight to submit an order.", { kg: totals.minimumOrderKg })}
             </p>
             <Link
               href="/#vegetables"
               className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#16834A] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
             >
-              Explore Vegetables
+              {t("Explore Vegetables")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -114,16 +115,21 @@ export function CartPage() {
                           />
                           <div>
                             <span className="text-[11px] font-semibold uppercase tracking-wide text-[#16834A] dark:text-[#34C776]">
-                              {item.category}
+                              {t(item.category)}
                             </span>
                             <h2 className="text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                              {item.name}
+                              {language === "ta"
+                                ? item.tamilName ?? t(item.name)
+                                : item.name}
                             </h2>
-                            {item.tamilName ? <p className="text-sm text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
+                            {language === "ta" &&
+                            (item.tamilName ?? t(item.name)) !== item.name ? (
+                              <p className="text-sm text-[#68736B] dark:text-[#A1B0A6]">{item.name}</p>
+                            ) : null}
                             <p className="text-sm text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
                               {formatPriceWithUnit(item.unitPrice, item.unit)}
                               {!isKgUnit(item.unit)
-                                ? ` (counted separately from ${totals.minimumOrderKg} KG weight minimum)`
+                                ? ` (${t("counted separately from {{kg}} KG weight minimum", { kg: totals.minimumOrderKg })})`
                                 : ""}
                             </p>
                           </div>
@@ -134,13 +140,13 @@ export function CartPage() {
                             quantity={item.quantity}
                             unit={item.unit}
                             step={step}
-                            ariaLabelPrefix={item.name}
+                            ariaLabelPrefix={language === "ta" ? item.tamilName ?? t(item.name) : item.name}
                             onChange={(qty) => setItemQuantity(item.productId, qty)}
                           />
 
                           <div className="min-w-[96px] text-right">
                             <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                              Line total
+                              {t("Line total")}
                             </p>
                             <p className="text-base font-bold text-[#105C37] tabular-nums dark:text-[#34C776]">
                               {formatINR(lineTotal)}
@@ -150,7 +156,7 @@ export function CartPage() {
                           <button
                             type="button"
                             onClick={() => removeItem(item.productId)}
-                            aria-label={`Remove ${item.name}`}
+                            aria-label={t("Remove item")}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#DDE6DF] text-[#68736B] transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-[#28382E] dark:text-[#A1B0A6] dark:hover:bg-red-950/30 dark:hover:text-red-300"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -168,14 +174,14 @@ export function CartPage() {
 
               {!storeSettings.storeOpen ? (
                 <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
-                  Wholesale ordering is temporarily paused by the administrator.
+                  {t("Wholesale ordering is temporarily paused by the administrator.")}
                 </div>
               ) : totals.isMinimumMet ? (
                 <Link
                   href="/checkout"
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#16834A] px-6 py-3 text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#105C37]"
                 >
-                  Proceed to Checkout
+                  {t("Proceed to Checkout")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : (
@@ -185,19 +191,19 @@ export function CartPage() {
                     disabled
                     className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-md bg-zinc-300 px-6 py-3 text-base font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                   >
-                    Add {totals.remainingKg} KG More to Proceed
+                    {t("Add {{kg}} KG More to Proceed", { kg: totals.remainingKg })}
                   </button>
                   <Link
                     href="/#vegetables"
                     className="flex min-h-[42px] w-full items-center justify-center rounded-md border border-[#CBD8CF] bg-white px-4 text-sm font-semibold text-[#105C37] transition-colors hover:bg-[#EAF6EE] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#6EE7A0]"
                   >
-                    Browse More Vegetables
+                    {t("Browse More Vegetables")}
                   </Link>
                 </div>
               )}
 
               <p className="text-xs leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
-                {ORDER_CONFIG.disclaimerText}
+                {t(ORDER_CONFIG.disclaimerText)}
               </p>
             </div>
           </div>

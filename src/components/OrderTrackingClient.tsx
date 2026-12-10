@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { formatISTTimestamp } from "@/src/lib/prices";
+import { useLanguage } from "@/src/context/LanguageContext";
 import type { PublicOrderTrackingResult } from "@/src/types/v2";
 
 interface OrderTrackingClientProps {
@@ -25,6 +26,7 @@ interface OrderTrackingClientProps {
 export function OrderTrackingClient({
   initialInvoice = "",
 }: OrderTrackingClientProps) {
+  const { t } = useLanguage();
   const [invoiceNumber, setInvoiceNumber] = useState(initialInvoice);
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,7 +43,7 @@ export function OrderTrackingClient({
 
     if (!cleanInvoice || !cleanPhone) {
       setError(
-        "Please enter both your invoice number and registered mobile number."
+        t("Please enter both your invoice number and registered mobile number.")
       );
       return;
     }
@@ -64,14 +66,14 @@ export function OrderTrackingClient({
       if (!response.ok || !data || !data.invoice_number) {
         setError(
           data?.error ||
-            "No matching order found for that invoice number and mobile number."
+            t("No matching order found for that invoice number and mobile number.")
         );
         return;
       }
 
       setResult(data);
     } catch {
-      setError("Unable to reach the tracking server. Please try again shortly.");
+      setError(t("Unable to reach the tracking server. Please try again shortly."));
     } finally {
       setLoading(false);
     }
@@ -85,19 +87,18 @@ export function OrderTrackingClient({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to iFresh Storefront
+          {t("Back to iFresh Storefront")}
         </Link>
 
         <div className="mt-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#16834A] dark:text-[#34C776]">
-            Customer Invoice Tracking
+            {t("Customer Invoice Tracking")}
           </span>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-            Track Your Wholesale Order
+            {t("Track Your Wholesale Order")}
           </h1>
           <p className="mt-1.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-            Enter both your iFresh invoice number and registered 10-digit mobile
-            number to view live delivery and payment status.
+            {t("Enter both your iFresh invoice number and registered 10-digit mobile number to view live delivery and payment status.")}
           </p>
         </div>
 
@@ -111,7 +112,7 @@ export function OrderTrackingClient({
                 htmlFor="track-invoice"
                 className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
               >
-                Invoice Number <span className="text-red-600">*</span>
+                {t("Invoice Number")} <span className="text-red-600">*</span>
               </label>
               <input
                 id="track-invoice"
@@ -119,7 +120,7 @@ export function OrderTrackingClient({
                 required
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
-                placeholder="e.g., VR-20261209-0001"
+                placeholder={t("e.g., VR-20261209-0001")}
                 className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 font-mono text-sm uppercase text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
               />
             </div>
@@ -129,7 +130,7 @@ export function OrderTrackingClient({
                 htmlFor="track-phone"
                 className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
               >
-                Registered Mobile Number <span className="text-red-600">*</span>
+                {t("Registered Mobile Number")} <span className="text-red-600">*</span>
               </label>
               <input
                 id="track-phone"
@@ -138,7 +139,7 @@ export function OrderTrackingClient({
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g., 9876543210"
+                placeholder={t("e.g., 9876543210")}
                 className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 font-mono text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
               />
             </div>
@@ -153,7 +154,7 @@ export function OrderTrackingClient({
                 className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
                 aria-hidden="true"
               />
-              <span>{error}</span>
+              <span>{t(error)}</span>
             </div>
           ) : null}
 
@@ -165,12 +166,12 @@ export function OrderTrackingClient({
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Checking Order...
+                {t("Checking Order...")}
               </>
             ) : (
               <>
                 <Search className="h-4 w-4" aria-hidden="true" />
-                Track Order
+                {t("Track Order")}
               </>
             )}
           </button>
@@ -181,13 +182,13 @@ export function OrderTrackingClient({
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DDE6DF] pb-5 dark:border-[#28382E]">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-                  Invoice Number
+                  {t("Invoice Number")}
                 </p>
                 <p className="mt-0.5 font-mono text-xl font-bold text-[#105C37] dark:text-[#34C776]">
                   {result.invoice_number}
                 </p>
                 <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                  Ordered on {formatISTTimestamp(result.created_at)}
+                  {t("Ordered on {{date}}", { date: formatISTTimestamp(result.created_at) })}
                 </p>
               </div>
 
@@ -204,15 +205,15 @@ export function OrderTrackingClient({
                   ) : (
                     <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  {result.delivery_status}
+                  {t(result.delivery_status)}
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#DDE6DF] bg-[#F8FAF8] px-3 py-1.5 text-xs font-semibold text-[#202B24] dark:border-[#28382E] dark:bg-[#0F1612] dark:text-[#ECF2EE]">
                   <CreditCard className="h-3.5 w-3.5 text-[#16834A]" aria-hidden="true" />
                   {result.payment_method === "RAZORPAY"
-                    ? "Online Payment"
-                    : "Cash on Delivery"}{" "}
-                  &middot; {result.payment_status}
+                    ? t("Online Payment")
+                    : t("Cash on Delivery")}{" "}
+                  &middot; {t(result.payment_status)}
                 </span>
               </div>
             </div>
@@ -220,19 +221,19 @@ export function OrderTrackingClient({
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-3.5 dark:border-[#28382E] dark:bg-[#0F1612]">
                 <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                  Total Order Quantity
+                  {t("Total Order Quantity")}
                 </p>
                 <p className="mt-1 text-base font-bold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
                   {result.total_quantity_kg} KG
                   {result.total_other_units > 0
-                    ? ` + ${result.total_other_units} units`
+                    ? ` + ${result.total_other_units} ${t("units")}`
                     : ""}
                 </p>
               </div>
 
               <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-3.5 dark:border-[#28382E] dark:bg-[#0F1612]">
                 <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                  Payment Status
+                  {t("Payment Status")}
                 </p>
                 <p className="mt-1 text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
                   {result.payment_status}
@@ -242,17 +243,17 @@ export function OrderTrackingClient({
               <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-3.5 dark:border-[#28382E] dark:bg-[#0F1612]">
                 <p className="flex items-center gap-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  Estimated Delivery
+                  {t("Estimated Delivery")}
                 </p>
                 <p className="mt-1 text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
-                  {result.estimated_delivery_date || "Confirmed upon dispatch"}
+                  {result.estimated_delivery_date || t("Confirmed upon dispatch")}
                 </p>
               </div>
             </div>
 
             <div className="mt-6">
               <h2 className="text-sm font-bold text-[#202B24] dark:text-[#ECF2EE]">
-                Status Timeline
+                {t("Status Timeline")}
               </h2>
               <ol className="mt-4 space-y-4 border-l-2 border-[#16834A]/30 pl-5 dark:border-[#34C776]/30">
                 {result.status_history.map((event, idx) => {
@@ -273,7 +274,7 @@ export function OrderTrackingClient({
                       </span>
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                          {event.status}
+                          {t(event.status)}
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
                           <Clock className="h-3 w-3" aria-hidden="true" />

@@ -1,10 +1,37 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
 
 export type Language = "en" | "ta";
+const LANGUAGE_STORAGE_KEY = "ifresh-language";
+const LANGUAGE_CHANGE_EVENT = "ifresh-language-change";
 
-const translations = {
+function getLanguageSnapshot(): Language {
+  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  return stored === "ta" || stored === "en" ? stored : "en";
+}
+
+function getServerLanguageSnapshot(): Language {
+  return "en";
+}
+
+function subscribeToLanguageChanges(onChange: () => void) {
+  const handleChange = () => onChange();
+  window.addEventListener("storage", handleChange);
+  window.addEventListener(LANGUAGE_CHANGE_EVENT, handleChange);
+  return () => {
+    window.removeEventListener("storage", handleChange);
+    window.removeEventListener(LANGUAGE_CHANGE_EVENT, handleChange);
+  };
+}
+
+const translations: Record<Language, Record<string, string>> = {
   en: {
     home: "Home",
     vegetables: "Vegetables",
@@ -25,35 +52,388 @@ const translations = {
   },
 } as const;
 
-type TranslationKey = keyof typeof translations.en;
+const tamilPhrases: Record<string, string> = {
+  "Switch to Tamil": "தமிழுக்கு மாற்று",
+  "Switch to English": "ஆங்கிலத்திற்கு மாற்று",
+  "Minimum order: {{kg}} KG": "குறைந்தபட்ச ஆர்டர்: {{kg}} KG",
+  "Fresh Vegetables. Wholesale Prices. Reliable Supply.": "புதிய காய்கறிகள். மொத்த விலை. நம்பகமான விநியோகம்.",
+  "Your wholesale vegetable partner for hotels, restaurants and commercial kitchens across Tamil Nadu.": "தமிழ்நாடு முழுவதும் உள்ள ஹோட்டல்கள், உணவகங்கள் மற்றும் வணிக சமையலறைகளுக்கான உங்கள் மொத்த காய்கறி விநியோகத் துணை.",
+  "Explore Vegetables": "காய்கறிகளைப் பாருங்கள்",
+  "Combine any kg-priced vegetables in your cart to reach {{kg}} KG minimum order weight before checkout.": "செக்அவுட்டிற்கு முன் குறைந்தபட்ச {{kg}} KG ஆர்டர் எடையை அடைய, KG விலையுள்ள காய்கறிகளை கார்ட்டில் சேர்க்கவும்.",
+  "Wholesale Produce Supply · Tamil Nadu": "மொத்த காய்கறி விநியோகம் · தமிழ்நாடு",
+  "Minimum Order: {{kg}} KG": "குறைந்தபட்ச ஆர்டர்: {{kg}} KG",
+  "Live Wholesale Pricing": "நேரடி மொத்த விலை",
+  "Transparent wholesale rates per kilogram updated live by our procurement desk.": "எங்கள் கொள்முதல் குழு ஒரு கிலோவிற்கான மொத்த விலைகளை நேரடியாகப் புதுப்பிக்கிறது.",
+  "Bulk Order Convenience": "மொத்த ஆர்டர் வசதி",
+  "Select multiple vegetables in kilogram quantities in one cart to meet the {{kg}} KG minimum order.": "{{kg}} KG குறைந்தபட்ச ஆர்டரைப் பூர்த்தி செய்ய பல காய்கறிகளை ஒரே கார்ட்டில் தேர்வு செய்யுங்கள்.",
+  "Flexible Payment & Tracking": "நெகிழ்வான கட்டணம் மற்றும் கண்காணிப்பு",
+  "Pay online via Razorpay or Cash on Delivery, and track your invoice status step by step.": "Razorpay அல்லது பொருள் பெறும்போது பணம் செலுத்தி, உங்கள் இன்வாய்ஸ் நிலையைப் படிப்படியாகக் கண்காணிக்கவும்.",
+  "Wholesale Vegetable Catalogue": "மொத்த காய்கறி பட்டியல்",
+  "Order Fresh Produce in Bulk": "புதிய காய்கறிகளை மொத்தமாக ஆர்டர் செய்யுங்கள்",
+  "Select quantities in kilograms and add items to your wholesale cart ({{kg}} KG minimum total order).": "கிலோகிராம் அளவைத் தேர்ந்தெடுத்து மொத்த ஆர்டர் கார்ட்டில் சேர்க்கவும் (குறைந்தபட்சம் {{kg}} KG).",
+  "Review Cart": "கார்ட்டைச் சரிபார்க்கவும்",
+  "Wholesale ordering is currently paused by the store administrator. You can review live rates below or contact our wholesale desk.": "மொத்த ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன. கீழே உள்ள நேரடி விலைகளைப் பாருங்கள் அல்லது எங்கள் ஆர்டர் குழுவைத் தொடர்புகொள்ளுங்கள்.",
+  "Loading wholesale vegetable catalogue": "மொத்த காய்கறி பட்டியல் ஏற்றப்படுகிறது",
+  "Available only": "கையிருப்பில் உள்ளவை மட்டும்",
+  "Clear filters": "வடிகட்டிகளை நீக்கு",
+  "Showing": "காண்பிக்கப்படுவது",
+  "vegetables": "காய்கறிகள்",
+  "Wholesale unit rates in INR (₹)": "இந்திய ரூபாயில் மொத்த விலை (₹)",
+  "No matching vegetables found": "பொருந்தும் காய்கறிகள் இல்லை",
+  "Try adjusting your search term or category filter to view available wholesale vegetables.": "கிடைக்கும் காய்கறிகளைப் பார்க்க தேடல் சொல் அல்லது வகை வடிகட்டியை மாற்றிப் பாருங்கள்.",
+  "Clear all filters": "அனைத்து வடிகட்டிகளையும் நீக்கு",
+  "Browse by Category": "வகை வாரியாகப் பார்க்கவும்",
+  "All Vegetables": "அனைத்து காய்கறிகள்",
+  "Search by vegetable name or category": "காய்கறி பெயர் அல்லது வகையைத் தேடுங்கள்",
+  "Search vegetable or category...": "காய்கறி அல்லது வகையைத் தேடுங்கள்...",
+  "Clear search query": "தேடலை நீக்கு",
+  "Sort vegetable prices": "காய்கறி விலைகளை வரிசைப்படுத்து",
+  "Featured Order": "பரிந்துரைக்கப்பட்ட வரிசை",
+  "Name: A to Z": "பெயர்: அ முதல் ஔ வரை",
+  "Name: Z to A": "பெயர்: ஔ முதல் அ வரை",
+  "Price: Lowest to Highest": "விலை: குறைவிலிருந்து அதிகம்",
+  "Price: Highest to Lowest": "விலை: அதிகத்திலிருந்து குறைவு",
+  "Last updated:": "கடைசியாகப் புதுப்பிக்கப்பட்டது:",
+  "{{available}} of {{total}} items available": "{{total}} பொருட்களில் {{available}} கையிருப்பில் உள்ளன",
+  "Currency: Indian Rupee (₹)": "நாணயம்: இந்திய ரூபாய் (₹)",
+  "Price update notice:": "விலைப் புதுப்பிப்பு அறிவிப்பு:",
+  "These wholesale rates were last updated roughly {{hours}} hours ago.": "இந்த மொத்த விலைகள் சுமார் {{hours}} மணி நேரத்திற்கு முன்பு புதுப்பிக்கப்பட்டன.",
+  "The latest update timestamp could not be verified.": "சமீபத்திய புதுப்பிப்பு நேரத்தைச் சரிபார்க்க முடியவில்லை.",
+  "Verify current rates directly before making bulk commitments.": "மொத்த ஆர்டரை உறுதிப்படுத்தும் முன் தற்போதைய விலைகளைச் சரிபார்க்கவும்.",
+  "Initial Seed Catalogue Active:": "தொடக்க மாதிரி பட்டியல் செயல்பாட்டில் உள்ளது:",
+  "Update wholesale prices, availability, and product images from iFresh Admin Dashboard to publish live rates.": "நேரடி விலைகளை வெளியிட iFresh நிர்வாகப் பலகையில் விலைகள், கையிருப்பு மற்றும் படங்களைப் புதுப்பிக்கவும்.",
+  "In cart: {{quantity}} {{unit}}": "கார்ட்டில்: {{quantity}} {{unit}}",
+  "Range: {{range}}": "விலை வரம்பு: {{range}}",
+  "Store Ordering Paused": "ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன",
+  "Add to Cart": "கார்ட்டில் சேர்க்கவும்",
+  "Added {{quantity}} {{unit}}": "{{quantity}} {{unit}} சேர்க்கப்பட்டது",
+  "Temporarily out of wholesale arrival today.": "இன்றைக்கு மொத்த கையிருப்பு இல்லை.",
+  "Currently Unavailable": "தற்போது கிடைக்கவில்லை",
+  "Minimum order quantity reached. You can proceed.": "குறைந்தபட்ச ஆர்டர் அளவு பூர்த்தியானது. தொடரலாம்.",
+  "Minimum order: {{kg}} KG across selected kg-priced vegetables.": "தேர்ந்தெடுத்த காய்கறிகளில் மொத்தம் {{kg}} KG குறைந்தபட்ச ஆர்டர் தேவை.",
+  "Your order is {{current}} KG. Add another {{remaining}} KG to meet our minimum order requirement.": "உங்கள் ஆர்டர் {{current}} KG. குறைந்தபட்ச அளவைப் பூர்த்தி செய்ய மேலும் {{remaining}} KG சேர்க்கவும்.",
+  "Back to Vegetable Catalogue": "காய்கறி பட்டியலுக்குத் திரும்பு",
+  "Wholesale Shopping Cart": "மொத்த ஆர்டர் கார்ட்",
+  "Clear Cart": "கார்ட்டை காலி செய்",
+  "Your wholesale cart has no items": "உங்கள் கார்ட்டில் பொருட்கள் இல்லை",
+  "Browse today's wholesale vegetable catalogue and select at least {{kg}} KG total weight to submit an order.": "இன்றைய மொத்த காய்கறி பட்டியலில் இருந்து குறைந்தது {{kg}} KG தேர்வு செய்து ஆர்டர் செய்யுங்கள்.",
+  "Line total": "வரி மொத்தம்",
+  "Wholesale ordering is temporarily paused by the administrator.": "நிர்வாகியால் மொத்த ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன.",
+  "Proceed to Checkout": "செக்அவுட்டிற்குச் செல்லவும்",
+  "Add {{kg}} KG More to Proceed": "தொடர மேலும் {{kg}} KG சேர்க்கவும்",
+  "Browse More Vegetables": "மேலும் காய்கறிகளைப் பார்க்கவும்",
+  "Wholesale Order Summary": "மொத்த ஆர்டர் சுருக்கம்",
+  "Distinct items": "தனித்துவமான பொருட்கள்",
+  "Total order weight (KG items)": "மொத்த ஆர்டர் எடை (KG பொருட்கள்)",
+  "Bunch / piece items": "கட்டு / எண்ணிக்கை பொருட்கள்",
+  "Estimated Order Value": "மதிப்பிடப்பட்ட ஆர்டர் தொகை",
+  "Wholesale Order Cart": "மொத்த ஆர்டர் கார்ட்",
+  "{{count}} product · {{kg}} KG total": "{{count}} பொருட்கள் · மொத்தம் {{kg}} KG",
+  "Close cart drawer": "கார்ட்டை மூடு",
+  "Your wholesale cart is empty": "உங்கள் மொத்த ஆர்டர் கார்ட் காலியாக உள்ளது",
+  "Add vegetables in kilogram quantities to build an order of at least {{kg}} KG.": "குறைந்தது {{kg}} KG ஆர்டரை உருவாக்க கிலோகிராம் அளவில் காய்கறிகளைச் சேர்க்கவும்.",
+  "Total weight (kg items)": "மொத்த எடை (KG பொருட்கள்)",
+  "Other units (bunch / piece)": "மற்ற அளவுகள் (கட்டு / எண்ணிக்கை)",
+  "Estimated Total": "மதிப்பிடப்பட்ட மொத்தம்",
+  "View Cart": "கார்ட்டைப் பார்க்கவும்",
+  "Checkout": "செக்அவுட்",
+  "Store ordering is currently paused": "ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன",
+  "Add another {{remaining}} KG to reach {{minimum}} KG minimum": "குறைந்தபட்ச {{minimum}} KG அடைய மேலும் {{remaining}} KG சேர்க்கவும்",
+  "Paused": "நிறுத்தப்பட்டுள்ளது",
+  "Min {{kg}} KG": "குறைந்தபட்சம் {{kg}} KG",
+  "Clear all items": "அனைத்து பொருட்களையும் நீக்கு",
+  "Wholesale Order Checkout": "மொத்த ஆர்டர் செக்அவுட்",
+  "Provide your business contact, delivery address, and payment method to complete your wholesale order.": "மொத்த ஆர்டரை நிறைவு செய்ய வணிகத் தொடர்பு, விநியோக முகவரி மற்றும் கட்டண முறையை உள்ளிடவும்.",
+  "Back to Shopping Cart": "ஷாப்பிங் கார்ட்டிற்குத் திரும்பு",
+  "No vegetables in your cart yet": "உங்கள் கார்ட்டில் இன்னும் காய்கறிகள் இல்லை",
+  "Add at least {{kg}} KG of vegetables before proceeding to checkout.": "செக்அவுட்டிற்கு முன் குறைந்தது {{kg}} KG காய்கறிகளைச் சேர்க்கவும்.",
+  "Browse Vegetable Catalogue": "காய்கறி பட்டியலைப் பார்க்கவும்",
+  "Business & Contact Information": "வணிகம் மற்றும் தொடர்புத் தகவல்",
+  "Contact Person's Name": "தொடர்பு நபரின் பெயர்",
+  "Business or Hotel Name": "வணிகம் அல்லது ஹோட்டல் பெயர்",
+  "Mobile Number (10-digit)": "கைபேசி எண் (10 இலக்கம்)",
+  "Email Address": "மின்னஞ்சல் முகவரி",
+  "Delivery Address": "விநியோக முகவரி",
+  "City / Town": "நகரம் / ஊர்",
+  "District": "மாவட்டம்",
+  "PIN Code": "அஞ்சல் குறியீடு",
+  "GST Number": "GST எண்",
+  "Preferred Delivery Date": "விரும்பும் விநியோக தேதி",
+  "Additional Instructions": "கூடுதல் குறிப்புகள்",
+  "(Optional)": "(விருப்பமானது)",
+  "e.g., Ramesh Kumar": "எ.கா., ரமேஷ் குமார்",
+  "e.g., Sri Annapoorna Kitchens": "எ.கா., ஸ்ரீ அன்னபூர்ணா கிச்சன்ஸ்",
+  "e.g., 9876543210": "எ.கா., 9876543210",
+  "e.g., purchase@hotel.in": "எ.கா., purchase@hotel.in",
+  "Door number, street name, market/kitchen receiving point": "கதவு எண், தெருப் பெயர், சந்தை / சமையலறை விநியோக இடம்",
+  "e.g., Coimbatore": "எ.கா., கோயம்புத்தூர்",
+  "Select or type district": "மாவட்டத்தைத் தேர்வு செய்யவும் அல்லது உள்ளிடவும்",
+  "e.g., 641001": "எ.கா., 641001",
+  "e.g., 33AABCU9603R1ZM": "எ.கா., 33AABCU9603R1ZM",
+  "Preferred morning delivery window, ripeness preference, or gate access instructions": "காலை விநியோக நேரம், பழுத்த நிலை விருப்பம் அல்லது நுழைவாயில் வழிமுறைகள்",
+  "Delivery Address & Dispatch Preferences": "விநியோக முகவரி மற்றும் அனுப்புதல் விருப்பங்கள்",
+  "Payment Method": "கட்டண முறை",
+  "All totals are verified against live wholesale rates on our server before payment or invoice creation.": "கட்டணம் அல்லது இன்வாய்ஸ் உருவாக்குவதற்கு முன் அனைத்து தொகைகளும் எங்கள் சர்வரில் நேரடி மொத்த விலைகளுடன் சரிபார்க்கப்படும்.",
+  "No payment options are currently enabled. Please contact iFresh.": "தற்போது கட்டண முறைகள் எதுவும் செயல்பாட்டில் இல்லை. iFresh-ஐத் தொடர்புகொள்ளவும்.",
+  "An advance payment of at least {{percentage}}% is required to process your order.": "உங்கள் ஆர்டரைச் செயல்படுத்த குறைந்தது {{percentage}}% முன்பணம் செலுத்த வேண்டும்.",
+  "Pay Required Advance": "தேவையான முன்பணத்தைச் செலுத்தவும்",
+  "Remaining: ₹{{amount}}": "மீதம்: ₹{{amount}}",
+  "Pay Full Amount": "முழுத் தொகையையும் செலுத்தவும்",
+  "Remaining: ₹0": "மீதம்: ₹0",
+  "Pay Online (Razorpay)": "ஆன்லைனில் செலுத்தவும் (Razorpay)",
+  "UPI, NetBanking, corporate cards & instant invoice verification.": "UPI, நெட் பேங்கிங், கார்டுகள் மூலம் உடனடி இன்வாய்ஸ் சரிபார்ப்புடன் செலுத்தலாம்.",
+  "Cash on Delivery (COD)": "பொருள் பெறும்போது பணம் செலுத்துதல் (COD)",
+  "Generate your invoice now and settle payment upon wholesale delivery.": "இப்போது இன்வாய்ஸை உருவாக்கி, மொத்தப் பொருள் விநியோகத்தின் போது பணம் செலுத்துங்கள்.",
+  "Proceed to Razorpay Payment": "Razorpay கட்டணத்திற்குச் செல்லவும்",
+  "Place Cash on Delivery Order": "COD ஆர்டரைப் பதிவு செய்யவும்",
+  "Submitting Order...": "ஆர்டர் சமர்ப்பிக்கப்படுகிறது...",
+  "Placing Cash on Delivery Order...": "COD ஆர்டர் பதிவு செய்யப்படுகிறது...",
+  "Initializing Razorpay Checkout...": "Razorpay செக்அவுட் தொடங்கப்படுகிறது...",
+  "Verifying Payment on Server...": "சர்வரில் கட்டணம் சரிபார்க்கப்படுகிறது...",
+  "Please fix the highlighted customer and delivery fields below.": "கீழே குறிக்கப்பட்டுள்ள வாடிக்கையாளர் மற்றும் விநியோக விவரங்களைச் சரிசெய்யவும்.",
+  "Enter a valid 10-digit Indian mobile number.": "சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடவும்.",
+  "No payment methods are currently enabled.": "தற்போது கட்டண முறைகள் எதுவும் செயல்பாட்டில் இல்லை.",
+  "Wholesale ordering is currently paused by the store administrator.": "நிர்வாகியால் மொத்த ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன.",
+  "Unable to reach the iFresh order server. Check your connection and try again.": "iFresh ஆர்டர் சர்வரை அணுக முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+  "Could not initialize online payment. Please try again or select Cash on Delivery.": "ஆன்லைன் கட்டணத்தைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது COD-ஐத் தேர்வு செய்யவும்.",
+  "Received an unexpected response from the order server. Your cart was preserved.": "ஆர்டர் சர்வரிலிருந்து எதிர்பாராத பதில் வந்தது. உங்கள் கார்ட் பாதுகாக்கப்பட்டுள்ளது.",
+  "Payment was cancelled for invoice {{invoice}}. Your cart is preserved—you can retry online payment.": "{{invoice}} இன்வாய்ஸுக்கான கட்டணம் ரத்து செய்யப்பட்டது. உங்கள் கார்ட் பாதுகாக்கப்பட்டுள்ளது; மீண்டும் ஆன்லைனில் செலுத்தலாம்.",
+  "Payment failed at Razorpay gateway.": "Razorpay கட்டண வாயிலில் பணப்பரிவர்த்தனை தோல்வியடைந்தது.",
+  "Wholesale Order Confirmed": "மொத்த ஆர்டர் உறுதிசெய்யப்பட்டது",
+  "Thank you, {{name}}. Keep your invoice number below to track delivery progress anytime.": "நன்றி, {{name}}. விநியோக நிலையை எப்போது வேண்டுமானாலும் கண்காணிக்க கீழே உள்ள இன்வாய்ஸ் எண்ணை வைத்துக்கொள்ளுங்கள்.",
+  "Invoice Number": "இன்வாய்ஸ் எண்",
+  "Business & Payment Details": "வணிகம் மற்றும் கட்டண விவரங்கள்",
+  "Business:": "வணிகம்:",
+  "Contact:": "தொடர்பு:",
+  "Phone:": "தொலைபேசி:",
+  "Email:": "மின்னஞ்சல்:",
+  "Payment Ref:": "கட்டண குறிப்பு:",
+  "Delivery Details": "விநியோக விவரங்கள்",
+  "Preferred delivery date:": "விரும்பிய விநியோக தேதி:",
+  "Instructions:": "குறிப்புகள்:",
+  "Vegetable": "காய்கறி",
+  "Quantity": "அளவு",
+  "Rate": "விலை",
+  "Line Total": "வரி மொத்தம்",
+  "Total Amount:": "மொத்தத் தொகை:",
+  "Print Invoice": "இன்வாய்ஸை அச்சிடு",
+  "Track Delivery Status": "விநியோக நிலையைக் கண்காணி",
+  "Razorpay Online": "Razorpay ஆன்லைன்",
+  "Cash on Delivery": "பொருள் பெறும்போது பணம்",
+  "Paid – Full Amount": "முழுத் தொகையும் செலுத்தப்பட்டது",
+  "Partially Paid – Advance Received": "பகுதி செலுத்தப்பட்டது – முன்பணம் பெறப்பட்டது",
+  "COD Due": "COD நிலுவை",
+  "Pending": "நிலுவையில்",
+  "Paid": "செலுத்தப்பட்டது",
+  "Failed": "தோல்வியடைந்தது",
+  "Refunded": "திருப்பிச் செலுத்தப்பட்டது",
+  "Order Received": "ஆர்டர் பெறப்பட்டது",
+  "Order Confirmed": "ஆர்டர் உறுதிசெய்யப்பட்டது",
+  "Preparing Order": "ஆர்டர் தயாராகிறது",
+  "Dispatched": "அனுப்பப்பட்டது",
+  "Out for Delivery": "விநியோகத்திற்கு வெளியே",
+  "Delivered": "விநியோகிக்கப்பட்டது",
+  "Cancelled": "ரத்து செய்யப்பட்டது",
+  "Customer Invoice Tracking": "வாடிக்கையாளர் இன்வாய்ஸ் கண்காணிப்பு",
+  "Track Your Wholesale Order": "உங்கள் மொத்த ஆர்டரைக் கண்காணிக்கவும்",
+  "Enter both your iFresh invoice number and registered 10-digit mobile number to view live delivery and payment status.": "நேரடி விநியோக மற்றும் கட்டண நிலையைப் பார்க்க iFresh இன்வாய்ஸ் எண் மற்றும் பதிவு செய்த 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.",
+  "Registered Mobile Number": "பதிவு செய்த கைபேசி எண்",
+  "Track Order": "ஆர்டரைக் கண்காணி",
+  "Checking Order...": "ஆர்டர் சரிபார்க்கப்படுகிறது...",
+  "Online Payment": "ஆன்லைன் கட்டணம்",
+  "Total Order Quantity": "மொத்த ஆர்டர் அளவு",
+  "Payment Status": "கட்டண நிலை",
+  "Estimated Delivery": "மதிப்பிடப்பட்ட விநியோகம்",
+  "Confirmed upon dispatch": "அனுப்பும்போது உறுதிசெய்யப்படும்",
+  "Status Timeline": "நிலை வரலாறு",
+  "Ordered on {{date}}": "ஆர்டர் செய்த தேதி: {{date}}",
+  "No matching order found for that invoice number and mobile number.": "அந்த இன்வாய்ஸ் எண் மற்றும் கைபேசி எண்ணுடன் பொருந்தும் ஆர்டர் இல்லை.",
+  "Unable to reach the tracking server. Please try again shortly.": "கண்காணிப்பு சர்வரை அணுக முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
+  "Contact Wholesale Desk": "மொத்த ஆர்டர் குழுவைத் தொடர்புகொள்ளவும்",
+  "Direct business enquiries & order support": "வணிக விசாரணைகள் மற்றும் ஆர்டர் உதவி",
+  "Wholesale Order Email": "மொத்த ஆர்டர் மின்னஞ்சல்",
+  "Wholesale Order Desk Phone": "மொத்த ஆர்டர் தொலைபேசி",
+  "For standing kitchen supply schedules and bulk enquiries.": "சமையலறை வழக்கமான விநியோகம் மற்றும் மொத்த விசாரணைகளுக்கு.",
+  "Direct telephone support for order confirmation and dispatch queries.": "ஆர்டர் உறுதி மற்றும் அனுப்புதல் தொடர்பான நேரடி தொலைபேசி உதவி.",
+  "Service Coverage": "சேவைப் பகுதி",
+  "Tamil Nadu, India": "தமிழ்நாடு, இந்தியா",
+  "Supplying hotels, restaurants, caterers, and retailers across Tamil Nadu.": "தமிழ்நாடு முழுவதும் ஹோட்டல்கள், உணவகங்கள், கேட்டரிங் நிறுவனங்கள் மற்றும் சில்லறை விற்பனையாளர்களுக்கு விநியோகம்.",
+  "Ordering Portal": "ஆர்டர் தளம்",
+  "Shopping Cart": "ஷாப்பிங் கார்ட்",
+  "Wholesale Checkout": "மொத்த ஆர்டர் செக்அவுட்",
+  "Business Contact": "வணிகத் தொடர்பு",
+  "Region:": "பகுதி:",
+  "Privacy Policy": "தனியுரிமைக் கொள்கை",
+  "Terms and Conditions": "விதிமுறைகள் மற்றும் நிபந்தனைகள்",
+  "Admin Login": "நிர்வாக உள்நுழைவு",
+  "Minimum wholesale order: {{kg}} KG. Live rates and order tracking available online.": "குறைந்தபட்ச மொத்த ஆர்டர்: {{kg}} KG. நேரடி விலைகள் மற்றும் ஆர்டர் கண்காணிப்பு ஆன்லைனில் கிடைக்கும்.",
+  "All rights reserved.": "அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
+  "How Ordering Works": "ஆர்டர் செய்வது எப்படி",
+  "Simple B2B wholesale order workflow": "எளிய வணிக மொத்த ஆர்டர் நடைமுறை",
+  "Designed for rapid daily ordering by commercial kitchens and produce buyers.": "வணிக சமையலறைகள் மற்றும் காய்கறி கொள்முதல் செய்பவர்களின் தினசரி ஆர்டர்களுக்காக வடிவமைக்கப்பட்டது.",
+  "STEP {{step}}": "படி {{step}}",
+  "Select Wholesale Quantities": "மொத்த அளவுகளைத் தேர்ந்தெடுக்கவும்",
+  "Checkout & Payment Choice": "செக்அவுட் மற்றும் கட்டணத் தேர்வு",
+  "Invoice & Live Delivery Tracking": "இன்வாய்ஸ் மற்றும் நேரடி விநியோகக் கண்காணிப்பு",
+  "Browse live published rates, choose quantities in kilograms, and build a cart of at least {{kg}} KG across your selected vegetables.": "நேரடி விலைகளைப் பார்த்து கிலோகிராம் அளவுகளைத் தேர்ந்தெடுத்து, குறைந்தது {{kg}} KG காய்கறிகளை கார்ட்டில் சேர்க்கவும்.",
+  "Enter your hotel, restaurant, catering, or retail delivery address in Tamil Nadu and pay online via Razorpay or Cash on Delivery.": "தமிழ்நாட்டிலுள்ள ஹோட்டல், உணவகம், கேட்டரிங் அல்லது கடையின் விநியோக முகவரியை உள்ளிட்டு Razorpay அல்லது COD மூலம் செலுத்துங்கள்.",
+  "Receive a unique invoice number immediately and track order confirmation, preparation, dispatch, and delivery progress online.": "தனிப்பட்ட இன்வாய்ஸ் எண்ணைப் பெற்று, ஆர்டர் உறுதி, தயாரிப்பு, அனுப்புதல் மற்றும் விநியோக நிலையை ஆன்லைனில் கண்காணிக்கவும்.",
+  "Back to iFresh Storefront": "iFresh முகப்புக்குத் திரும்பு",
+  "Open shopping cart drawer ({{items}} items, {{kg}} KG)": "ஷாப்பிங் கார்ட்டைத் திற ({{items}} பொருட்கள், {{kg}} KG)",
+  "Close navigation menu": "வழிசெலுத்தல் பட்டியை மூடு",
+  "Open navigation menu": "வழிசெலுத்தல் பட்டியைத் திற",
+  "Primary navigation": "முதன்மை வழிசெலுத்தல்",
+  "Mobile navigation": "மொபைல் வழிசெலுத்தல்",
+  "Decrease {{label}}": "{{label}} குறைக்கவும்",
+  "Increase {{label}}": "{{label}} அதிகரிக்கவும்",
+  "{{label}} in {{unit}}": "{{unit}}-இல் {{label}}",
+  "Home": "முகப்பு",
+  "Address:": "முகவரி:",
+  "Company Website": "நிறுவன இணையதளம்",
+  "© {{year}} iFresh Wholesale Supply. All rights reserved.": "© {{year}} iFresh மொத்த விநியோகம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
+  "Contact our wholesale order desk for bulk supply coordination, standing hotel procurement schedules, or order confirmation queries.": "மொத்த விநியோக ஒருங்கிணைப்பு, ஹோட்டல்களின் வழக்கமான கொள்முதல் அட்டவணை அல்லது ஆர்டர் உறுதிப்படுத்தல் தொடர்பாக எங்கள் மொத்த ஆர்டர் குழுவைத் தொடர்புகொள்ளவும்.",
+  "GSTIN:": "GSTIN:",
+  "units": "அலகுகள்",
+  "Total": "மொத்தம்",
+  "Wholesale ordering is temporarily paused by the store administrator.": "நிர்வாகியால் மொத்த ஆர்டர்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன.",
+  "Unable to load Razorpay Checkout script. Check your internet connection or choose Cash on Delivery.": "Razorpay செக்அவுட் ஸ்கிரிப்டை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும் அல்லது COD-ஐத் தேர்வு செய்யவும்.",
+  "Payment failed ({{reason}}). You can retry Razorpay payment or choose Cash on Delivery.": "கட்டணம் தோல்வியடைந்தது ({{reason}}). மீண்டும் Razorpay மூலம் முயற்சிக்கவும் அல்லது COD-ஐத் தேர்வு செய்யவும்.",
+  "Minimum order is {{minimum}} KG. Add another {{remaining}} KG before submitting.": "குறைந்தபட்ச ஆர்டர் {{minimum}} KG. சமர்ப்பிப்பதற்கு முன் மேலும் {{remaining}} KG சேர்க்கவும்.",
+  "Daily Vegetables": "தினசரி காய்கறிகள்",
+  "Root Vegetables": "கிழங்கு வகைகள்",
+  "Leafy Vegetables": "கீரை வகைகள்",
+  "Gourds": "கொடி காய்கறிகள்",
+  "Beans": "பீன்ஸ் வகைகள்",
+  "Fruits": "பழங்கள்",
+  "Available": "கிடைக்கிறது",
+  "Unavailable": "கிடைக்கவில்லை",
+  "Country Tomato (Nattu Thakkali)": "நாட்டுத் தக்காளி",
+  "Bellary Onion": "பெல்லாரி வெங்காயம்",
+  "Small Onion (Shallots)": "சின்ன வெங்காயம்",
+  "Green Chilli (Gundu)": "குண்டு மிளகாய்",
+  "Ladies Finger (Okra)": "வெண்டைக்காய்",
+  "Brinjal (Varikatri)": "வரிக்கத்திரிக்காய்",
+  "Ooty Potato": "ஊட்டி உருளைக்கிழங்கு",
+  "Ooty Carrot": "ஊட்டி கேரட்",
+  "Beetroot": "பீட்ரூட்",
+  "White Radish": "வெள்ளை முள்ளங்கி",
+  "Coriander Leaves": "கொத்தமல்லி",
+  "Curry Leaves": "கறிவேப்பிலை",
+  "Mint Leaves (Pudina)": "புதினா",
+  "Snake Gourd (Pudalangai)": "புடலங்காய்",
+  "Ridge Gourd (Peerkangai)": "பீர்க்கங்காய்",
+  "Bottle Gourd (Sorakkai)": "சுரைக்காய்",
+  "French Beans": "பீன்ஸ்",
+  "Broad Beans (Avarakkai)": "அவரைக்காய்",
+  "Raw Banana (Vazhakkai)": "வாழைக்காய்",
+  "Lemon (Elumichai)": "எலுமிச்சை",
+  "Sample demonstration data — replace with live rate": "மாதிரி விளக்கத் தரவு — நேரடி விலையால் மாற்றவும்",
+  "Sample demonstration data — grade A medium": "மாதிரி விளக்கத் தரவு — நடுத்தர தரம் A",
+  "Sample demonstration data — dry bulb": "மாதிரி விளக்கத் தரவு — உலர்ந்த வெங்காயம்",
+  "Sample demonstration data — single benchmark price": "மாதிரி விளக்கத் தரவு — ஒற்றை குறிப்பு விலை",
+  "Sample demonstration data — washed medium": "மாதிரி விளக்கத் தரவு — கழுவப்பட்ட நடுத்தர அளவு",
+  "Sample demonstration data — hill grade": "மாதிரி விளக்கத் தரவு — மலைப்பகுதி தரம்",
+  "Sample demonstration data — standard wholesale bunch": "மாதிரி விளக்கத் தரவு — வழக்கமான மொத்த விற்பனை கட்டு",
+  "Sample demonstration data — fresh stem": "மாதிரி விளக்கத் தரவு — புதிய தண்டு",
+  "Sample demonstration data — tender": "மாதிரி விளக்கத் தரவு — இளமையானது",
+  "Sample demonstration data — seasonal arrival pause": "மாதிரி விளக்கத் தரவு — பருவகால வரத்து தற்காலிகமாக நிறுத்தப்பட்டுள்ளது",
+  "Sample demonstration data — hill arrival": "மாதிரி விளக்கத் தரவு — மலைப்பகுதி வரத்து",
+  "Sample demonstration data — cooking grade": "மாதிரி விளக்கத் தரவு — சமையலுக்கு ஏற்ற தரம்",
+  "Sample demonstration data — yellow grade A": "மாதிரி விளக்கத் தரவு — மஞ்சள் நிற தரம் A",
+  "{{count}} products · {{kg}} KG total": "{{count}} பொருட்கள் · மொத்தம் {{kg}} KG",
+  "Dispatch Hub Address": "விநியோக மைய முகவரி",
+  "Vegetables": "காய்கறிகள்",
+  "Catalogue data is temporarily unavailable": "காய்கறி பட்டியல் தற்காலிகமாக கிடைக்கவில்லை",
+  "No vegetable price entries published yet": "காய்கறி விலை விவரங்கள் இன்னும் வெளியிடப்படவில்லை",
+  "Wholesale products and rates can be added and published anytime from the iFresh Admin Dashboard.": "iFresh நிர்வாகப் பலகையிலிருந்து மொத்தப் பொருட்கள் மற்றும் விலைகளை எப்போது வேண்டுமானாலும் சேர்த்து வெளியிடலாம்.",
+  "Vegetable categories": "காய்கறி வகைகள்",
+  "iFresh home": "iFresh முகப்பு",
+  "Order submission failed (HTTP {{status}}). Please try again.": "ஆர்டர் சமர்ப்பிக்க முடியவில்லை (HTTP {{status}}). மீண்டும் முயற்சிக்கவும்.",
+  "Switch to light mode": "ஒளி பயன்முறைக்கு மாற்று",
+  "Switch to dark mode": "இருள் பயன்முறைக்கு மாற்று",
+  "Light": "ஒளி",
+  "Dark": "இருள்",
+  "Remove item": "பொருளை நீக்கு",
+  "Remove item from cart": "கார்ட்டிலிருந்து பொருளை நீக்கு",
+  "counted separately from {{kg}} KG weight minimum": "{{kg}} KG குறைந்தபட்ச எடையில் தனியாகக் கணக்கிடப்படும்",
+  "Your wholesale order is recorded against live iFresh catalogue rates. Delivery scheduling and weighment confirmation will be updated on your order tracking timeline.": "உங்கள் மொத்த ஆர்டர் iFresh நேரடி பட்டியல் விலைகளின் அடிப்படையில் பதிவு செய்யப்படும். விநியோக அட்டவணை மற்றும் எடை உறுதிப்படுத்தல் கண்காணிப்பு பக்கத்தில் புதுப்பிக்கப்படும்.",
+  "Unable to retrieve live store settings from server. Using safe fallback of 100 KG minimum.": "நேரடி கடை அமைப்புகளை சர்வரிலிருந்து பெற முடியவில்லை. மாற்றாக 100 KG குறைந்தபட்ச அளவு பயன்படுத்தப்படுகிறது.",
+  "Skip to main content": "முதன்மை உள்ளடக்கத்திற்குச் செல்க",
+  "Enter the contact person's full name (at least 2 characters).": "தொடர்பு நபரின் முழுப் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).",
+  "Contact person's name must be 100 characters or fewer.": "தொடர்பு நபரின் பெயர் 100 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Enter your hotel, restaurant, or business name.": "உங்கள் ஹோட்டல், உணவகம் அல்லது வணிகத்தின் பெயரை உள்ளிடவும்.",
+  "Business name must be 150 characters or fewer.": "வணிகப் பெயர் 150 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9).": "6, 7, 8 அல்லது 9-ல் தொடங்கும் சரியான 10 இலக்க இந்திய கைபேசி எண்ணை உள்ளிடவும்.",
+  "Enter a valid business email address (e.g., purchase@hotel.in).": "சரியான வணிக மின்னஞ்சல் முகவரியை உள்ளிடவும் (எ.கா., purchase@hotel.in).",
+  "Enter the complete street / landmark delivery address.": "முழுமையான தெரு / அடையாளக் குறியுடன் கூடிய விநியோக முகவரியை உள்ளிடவும்.",
+  "Delivery address must be 300 characters or fewer.": "விநியோக முகவரி 300 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Enter the delivery city or town.": "விநியோக நகரம் அல்லது ஊரை உள்ளிடவும்.",
+  "City name must be 80 characters or fewer.": "நகரத்தின் பெயர் 80 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Select or enter the delivery district in Tamil Nadu.": "தமிழ்நாட்டில் உள்ள விநியோக மாவட்டத்தைத் தேர்வு செய்யவும் அல்லது உள்ளிடவும்.",
+  "District name must be 80 characters or fewer.": "மாவட்டத்தின் பெயர் 80 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Enter a valid 6-digit Indian PIN code (e.g., 641001).": "சரியான 6 இலக்க இந்திய அஞ்சல் குறியீட்டை உள்ளிடவும் (எ.கா., 641001).",
+  "Enter a valid 15-character GSTIN (e.g., 33AABCU9603R1ZM) or leave blank.": "சரியான 15 எழுத்து GSTIN-ஐ உள்ளிடவும் (எ.கா., 33AABCU9603R1ZM) அல்லது காலியாக விடவும்.",
+  "Select a valid delivery date.": "சரியான விநியோக தேதியைத் தேர்ந்தெடுக்கவும்.",
+  "Preferred delivery date cannot be in the past.": "விரும்பும் விநியோக தேதி கடந்த தேதியாக இருக்கக்கூடாது.",
+  "Additional instructions must be 500 characters or fewer.": "கூடுதல் குறிப்புகள் 500 எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்.",
+  "Payment verification did not complete for {{invoice}}. Please check your tracking status or contact support.": "{{invoice}}-க்கான கட்டணச் சரிபார்ப்பு நிறைவடையவில்லை. கண்காணிப்பு நிலையைச் சரிபார்க்கவும் அல்லது உதவியைத் தொடர்புகொள்ளவும்.",
+  "Unable to reach the server to verify payment for {{invoice}}. Your order will reconcile via webhook if payment succeeded.": "{{invoice}}-க்கான கட்டணத்தைச் சரிபார்க்க சர்வரை அணுக முடியவில்லை. கட்டணம் வெற்றியடைந்திருந்தால் webhook மூலம் ஆர்டர் ஒத்திசைக்கப்படும்.",
+  "Please enter both your invoice number and registered mobile number.": "இன்வாய்ஸ் எண் மற்றும் பதிவு செய்த கைபேசி எண்ணை உள்ளிடவும்.",
+  "e.g., VR-20261209-0001": "எ.கா., VR-20261209-0001",
+  "Back to iFresh": "iFresh-க்கு திரும்பு",
+  "Effective date: December 2026": "அமலுக்கு வரும் தேதி: டிசம்பர் 2026",
+  "1. Business & Order Information Collected": "1. சேகரிக்கப்படும் வணிக மற்றும் ஆர்டர் தகவல்கள்",
+  "When you place a wholesale order on iFresh, we collect the contact person's name, business or hotel name, mobile number, email address, delivery address, city, district, PIN code, optional GSTIN, preferred delivery date, and requested vegetable quantities.": "iFresh-ல் மொத்த ஆர்டர் செய்யும்போது, தொடர்பு நபரின் பெயர், வணிகம் அல்லது ஹோட்டல் பெயர், கைபேசி எண், மின்னஞ்சல் முகவரி, விநியோக முகவரி, நகரம், மாவட்டம், அஞ்சல் குறியீடு, விருப்ப GSTIN, விரும்பும் விநியோக தேதி மற்றும் கோரிய காய்கறி அளவுகளைச் சேகரிக்கிறோம்.",
+  "2. How Order & Payment Data Is Used": "2. ஆர்டர் மற்றும் கட்டணத் தகவல்கள் எவ்வாறு பயன்படுத்தப்படுகின்றன",
+  "Order records are stored in private cloud storage accessible only to authorized iFresh administrators for order fulfillment, delivery status updates, and payment reconciliation. Public invoice tracking requires both your invoice number and registered mobile number and never exposes private address, email, or payment credentials.": "ஆர்டர் நிறைவேற்றம், விநியோக நிலைப் புதுப்பிப்பு மற்றும் கட்டண ஒத்திசைவுக்காக, அங்கீகரிக்கப்பட்ட iFresh நிர்வாகிகள் மட்டுமே அணுகக்கூடிய தனிப்பட்ட கிளவுட் சேமிப்பகத்தில் ஆர்டர் பதிவுகள் வைக்கப்படுகின்றன. பொது இன்வாய்ஸ் கண்காணிப்புக்கு இன்வாய்ஸ் எண் மற்றும் பதிவு செய்த கைபேசி எண் இரண்டும் தேவை; தனிப்பட்ட முகவரி, மின்னஞ்சல் அல்லது கட்டணச் சான்றுகள் வெளிப்படுத்தப்படாது.",
+  "3. Browser Storage & Security Cookies": "3. உலாவி சேமிப்பகம் மற்றும் பாதுகாப்பு குக்கீகள்",
+  "iFresh uses browser localStorage to preserve your shopping cart and theme preference, and sessionStorage for your latest order confirmation screen. Administrator sessions use secure HttpOnly cookies.": "உங்கள் ஷாப்பிங் கார்ட் மற்றும் தீம் விருப்பத்தைப் பாதுகாக்க iFresh உலாவியின் localStorage-ஐயும், சமீபத்திய ஆர்டர் உறுதிப்படுத்தல் திரைக்காக sessionStorage-ஐயும் பயன்படுத்துகிறது. நிர்வாகி அமர்வுகள் பாதுகாப்பான HttpOnly குக்கீகளைப் பயன்படுத்துகின்றன.",
+  "4. Contact & Updates": "4. தொடர்பு மற்றும் புதுப்பிப்புகள்",
+  "For order corrections or privacy enquiries, contact our wholesale desk using the details published on the homepage Contact section.": "ஆர்டர் திருத்தங்கள் அல்லது தனியுரிமை விசாரணைகளுக்கு, முகப்புப் பக்கத்தின் தொடர்புப் பகுதியில் உள்ள விவரங்களைப் பயன்படுத்தி எங்கள் மொத்த ஆர்டர் குழுவைத் தொடர்புகொள்ளவும்.",
+  "1. Wholesale Orders": "1. மொத்த ஆர்டர்கள்",
+  "Orders placed through iFresh are validated against live published catalogue rates and assigned a unique invoice number. Our wholesale desk confirms stock availability, preparation, and dispatch progress on your invoice tracking timeline.": "iFresh மூலம் செய்யப்படும் ஆர்டர்கள் வெளியிடப்பட்ட நேரடி பட்டியல் விலைகளுடன் சரிபார்க்கப்பட்டு தனிப்பட்ட இன்வாய்ஸ் எண் வழங்கப்படும். கையிருப்பு, தயாரிப்பு மற்றும் அனுப்புதல் முன்னேற்றத்தை எங்கள் மொத்த ஆர்டர் குழு இன்வாய்ஸ் கண்காணிப்பில் உறுதிப்படுத்தும்.",
+  "2. Minimum Order Requirement": "2. குறைந்தபட்ச ஆர்டர் தேவை",
+  "Wholesale orders must meet the active minimum combined weight (in KG) configured by iFresh across kilogram-priced vegetables per order.": "ஒவ்வொரு ஆர்டரிலும் கிலோகிராம் விலையுள்ள காய்கறிகளின் மொத்த எடை iFresh அமைத்துள்ள குறைந்தபட்ச KG அளவை அடைய வேண்டும்.",
+  "3. Pricing & Produce Grade": "3. விலை மற்றும் காய்கறித் தரம்",
+  "Published rates reflect live wholesale pricing at the time of order submission. All order totals are calculated and verified on the server.": "ஆர்டர் சமர்ப்பிக்கும் நேரத்தில் நடைமுறையில் உள்ள மொத்த விலைகளே பட்டியலில் காட்டப்படும். அனைத்து ஆர்டர் தொகைகளும் சர்வரில் கணக்கிட்டு சரிபார்க்கப்படும்.",
+  "4. Payment Options & Online Settlement": "4. கட்டண முறைகள் மற்றும் ஆன்லைன் செலுத்துதல்",
+  "Depending on active store settings, customers may pay via Cash on Delivery or online via Razorpay Checkout (UPI, cards, and net banking). Online payments are verified server-side prior to marking an invoice paid.": "கடை அமைப்புகளுக்கு ஏற்ப, பொருள் பெறும்போது பணம் செலுத்தலாம் அல்லது Razorpay Checkout (UPI, கார்டுகள், நெட் பேங்கிங்) மூலம் ஆன்லைனில் செலுத்தலாம். இன்வாய்ஸை செலுத்தப்பட்டதாகக் குறிக்கும் முன் ஆன்லைன் கட்டணங்கள் சர்வரில் சரிபார்க்கப்படும்.",
+};
 
 interface LanguageContextValue {
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: TranslationKey) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window === "undefined") return "en";
-    const stored = window.localStorage.getItem("ifresh-language");
-    return stored === "ta" || stored === "en" ? stored : "en";
-  });
+  const language = useSyncExternalStore(
+    subscribeToLanguageChanges,
+    getLanguageSnapshot,
+    getServerLanguageSnapshot
+  );
 
-  const setLanguage = (next: Language) => {
-    setLanguageState(next);
-    localStorage.setItem("ifresh-language", next);
-    document.documentElement.lang = next === "ta" ? "ta" : "en";
-  };
+  const setLanguage = useCallback((next: Language) => {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language === "ta" ? "ta" : "en";
   }, [language]);
 
-  const t = (key: TranslationKey) =>
-    translations[language][key] as string;
+  const t = (key: string, values: Record<string, string | number> = {}) => {
+    let text =
+      translations[language][key] ??
+      (language === "ta" ? tamilPhrases[key] : undefined) ??
+      key;
+    for (const [name, value] of Object.entries(values)) {
+      text = text.replaceAll(`{{${name}}}`, String(value));
+    }
+    return text;
+  };
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

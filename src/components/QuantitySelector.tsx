@@ -2,6 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 interface QuantitySelectorProps {
   quantity: number;
@@ -26,6 +27,7 @@ export function QuantitySelector({
   ariaLabelPrefix = "Quantity",
   onChange,
 }: QuantitySelectorProps) {
+  const { t } = useLanguage();
   const unitLabel = unit.toUpperCase();
   const heightClass = size === "sm" ? "h-9" : "h-10";
   const buttonWidth = size === "sm" ? "w-9" : "w-10";
@@ -62,7 +64,7 @@ export function QuantitySelector({
         type="button"
         onClick={handleDecrease}
         disabled={disabled || quantity <= min}
-        aria-label={`Decrease ${ariaLabelPrefix}`}
+        aria-label={t("Decrease {{label}}", { label: ariaLabelPrefix })}
         className={`flex ${heightClass} ${buttonWidth} items-center justify-center border-r border-[#CBD8CF] text-[#202B24] transition-colors hover:bg-[#EAF6EE] hover:text-[#105C37] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2C3F33] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22]`}
       >
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -76,7 +78,7 @@ export function QuantitySelector({
           value={quantity}
           disabled={disabled}
           onChange={(e) => handleInputChange(e.target.value)}
-          aria-label={`${ariaLabelPrefix} in ${unitLabel}`}
+          aria-label={t("{{label}} in {{unit}}", { label: ariaLabelPrefix, unit: unitLabel })}
           className="w-12 bg-transparent text-center text-sm font-semibold text-[#202B24] tabular-nums focus:outline-none dark:text-[#ECF2EE]"
         />
         <span className="ml-0.5 text-[11px] font-semibold tracking-wide text-[#68736B] dark:text-[#A1B0A6]">
@@ -88,7 +90,7 @@ export function QuantitySelector({
         type="button"
         onClick={handleIncrease}
         disabled={disabled || quantity >= max}
-        aria-label={`Increase ${ariaLabelPrefix}`}
+        aria-label={t("Increase {{label}}", { label: ariaLabelPrefix })}
         className={`flex ${heightClass} ${buttonWidth} items-center justify-center border-l border-[#CBD8CF] text-[#202B24] transition-colors hover:bg-[#EAF6EE] hover:text-[#105C37] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2C3F33] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22]`}
       >
         <Plus className="h-3.5 w-3.5" aria-hidden="true" />

@@ -2,31 +2,38 @@
 
 import { ClipboardList, PhoneCall, ShoppingBasket } from "lucide-react";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 export function HowOrderingWorks() {
   const { storeSettings } = useCart();
+  const { t } = useLanguage();
   const minKg = storeSettings.minimumOrderQuantityKg;
 
   const steps = [
     {
       step: "01",
       icon: ShoppingBasket,
-      title: "Select Wholesale Quantities",
-      description: `Browse live published rates, choose quantities in kilograms, and build a cart of at least ${minKg} KG across your selected vegetables.`,
+      title: t("Select Wholesale Quantities"),
+      description: t(
+        "Browse live published rates, choose quantities in kilograms, and build a cart of at least {{kg}} KG across your selected vegetables.",
+        { kg: minKg }
+      ),
     },
     {
       step: "02",
       icon: ClipboardList,
-      title: "Checkout & Payment Choice",
-      description:
-        "Enter your hotel, restaurant, catering, or retail delivery address in Tamil Nadu and pay online via Razorpay or Cash on Delivery.",
+      title: t("Checkout & Payment Choice"),
+      description: t(
+        "Enter your hotel, restaurant, catering, or retail delivery address in Tamil Nadu and pay online via Razorpay or Cash on Delivery."
+      ),
     },
     {
       step: "03",
       icon: PhoneCall,
-      title: "Invoice & Live Delivery Tracking",
-      description:
-        "Receive a unique invoice number immediately and track order confirmation, preparation, dispatch, and delivery progress online.",
+      title: t("Invoice & Live Delivery Tracking"),
+      description: t(
+        "Receive a unique invoice number immediately and track order confirmation, preparation, dispatch, and delivery progress online."
+      ),
     },
   ];
 
@@ -38,13 +45,13 @@ export function HowOrderingWorks() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#16834A] dark:text-[#34C776]">
-            How Ordering Works
+            {t("How Ordering Works")}
           </span>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-            Simple B2B wholesale order workflow
+            {t("Simple B2B wholesale order workflow")}
           </h2>
           <p className="mt-2 text-sm text-[#68736B] sm:text-base dark:text-[#A1B0A6]">
-            Designed for rapid daily ordering by commercial kitchens and produce buyers.
+            {t("Designed for rapid daily ordering by commercial kitchens and produce buyers.")}
           </p>
         </div>
 
@@ -61,7 +68,7 @@ export function HowOrderingWorks() {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <span className="font-mono text-xs font-bold tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-                    STEP {item.step}
+                    {t("STEP {{step}}", { step: item.step })}
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">

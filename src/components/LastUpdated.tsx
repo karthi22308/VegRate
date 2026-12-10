@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { AlertTriangle, CalendarClock, Info } from "lucide-react";
 import { SITE_CONFIG } from "@/src/config/site";
+import { useLanguage } from "@/src/context/LanguageContext";
 import { formatISTTimestamp, getStalenessStatus } from "@/src/lib/prices";
 
 interface LastUpdatedProps {
@@ -31,6 +32,7 @@ export function LastUpdated({
   availableCount,
   isSampleData,
 }: LastUpdatedProps) {
+  const { t } = useLanguage();
   const clientNowMs = useSyncExternalStore(
     subscribeToMinute,
     getClientMinuteMs,
@@ -58,7 +60,7 @@ export function LastUpdated({
           />
           <span>
             <span className="font-medium text-[#68736B] dark:text-[#A1B0A6]">
-              Last updated:{" "}
+              {t("Last updated:")}{" "}
             </span>
             <time
               dateTime={lastUpdated}
@@ -71,9 +73,12 @@ export function LastUpdated({
 
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#68736B] dark:text-[#A1B0A6]">
           <span className="rounded-md bg-[#EAF6EE] px-2.5 py-1 text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]">
-            {availableCount} of {totalProducts} items available
+            {t("{{available}} of {{total}} items available", {
+              available: availableCount,
+              total: totalProducts,
+            })}
           </span>
-          <span>Currency: Indian Rupee (&#8377;)</span>
+          <span>{t("Currency: Indian Rupee (₹)")}</span>
         </div>
       </div>
 
@@ -87,11 +92,11 @@ export function LastUpdated({
             aria-hidden="true"
           />
           <div>
-            <span className="font-semibold">Price update notice:</span>{" "}
+            <span className="font-semibold">{t("Price update notice:")}</span>{" "}
             {staleness.hoursOld !== null
-              ? `These wholesale rates were last updated roughly ${staleness.hoursOld} hours ago.`
-              : "The latest update timestamp could not be verified."}{" "}
-            Verify current rates directly before making bulk commitments.
+              ? t("These wholesale rates were last updated roughly {{hours}} hours ago.", { hours: staleness.hoursOld })
+              : t("The latest update timestamp could not be verified.")}{" "}
+            {t("Verify current rates directly before making bulk commitments.")}
           </div>
         </div>
       ) : null}
@@ -106,9 +111,8 @@ export function LastUpdated({
             aria-hidden="true"
           />
           <div>
-            <span className="font-semibold">Initial Seed Catalogue Active:</span>{" "}
-            Update wholesale prices, availability, and product images from iFresh
-            Admin Dashboard to publish live rates.
+            <span className="font-semibold">{t("Initial Seed Catalogue Active:")}</span>{" "}
+            {t("Update wholesale prices, availability, and product images from iFresh Admin Dashboard to publish live rates.")}
           </div>
         </div>
       ) : null}

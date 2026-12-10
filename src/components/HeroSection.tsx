@@ -3,30 +3,36 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, IndianRupee, PackageCheck, PhoneCall, Scale } from "lucide-react";
-import { ORDER_CONFIG } from "@/src/config/order";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 export function HeroSection() {
   const { storeSettings } = useCart();
+  const { t } = useLanguage();
   const minKg = storeSettings.minimumOrderQuantityKg;
 
   const coreBenefits = [
     {
       icon: IndianRupee,
-      title: "Live Wholesale Pricing",
-      description:
-        "Transparent wholesale rates per kilogram updated live by our procurement desk.",
+      title: t("Live Wholesale Pricing"),
+      description: t(
+        "Transparent wholesale rates per kilogram updated live by our procurement desk."
+      ),
     },
     {
       icon: PackageCheck,
-      title: "Bulk Order Convenience",
-      description: `Select multiple vegetables in kilogram quantities in one cart to meet the ${minKg} KG minimum order.`,
+      title: t("Bulk Order Convenience"),
+      description: t(
+        "Select multiple vegetables in kilogram quantities in one cart to meet the {{kg}} KG minimum order.",
+        { kg: minKg }
+      ),
     },
     {
       icon: PhoneCall,
-      title: "Flexible Payment & Tracking",
-      description:
-        "Pay online via Razorpay or Cash on Delivery, and track your invoice status step by step.",
+      title: t("Flexible Payment & Tracking"),
+      description: t(
+        "Pay online via Razorpay or Cash on Delivery, and track your invoice status step by step."
+      ),
     },
   ];
 
@@ -40,16 +46,15 @@ export function HeroSection() {
                 className="h-3.5 w-3.5 text-[#16834A] dark:text-[#34C776]"
                 aria-hidden="true"
               />
-              Minimum order: {minKg} {ORDER_CONFIG.weightUnit}
+              {t("Minimum order: {{kg}} KG", { kg: minKg })}
             </div>
 
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#202B24] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12] dark:text-[#ECF2EE]">
-              Fresh Vegetables. Wholesale Prices. Reliable Supply.
+              {t("Fresh Vegetables. Wholesale Prices. Reliable Supply.")}
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#68736B] sm:text-lg dark:text-[#A1B0A6]">
-              Your wholesale vegetable partner for hotels, restaurants and commercial
-              kitchens across Tamil Nadu.
+              {t("Your wholesale vegetable partner for hotels, restaurants and commercial kitchens across Tamil Nadu.")}
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -57,23 +62,22 @@ export function HeroSection() {
                 href="/#vegetables"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#16834A] px-6 py-3 text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A]"
               >
-                Explore Vegetables
+                {t("Explore Vegetables")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/track-order"
                 className="inline-flex min-h-[48px] items-center justify-center rounded-md border border-[#CBD8CF] bg-[#F8FAF8] px-6 py-3 text-base font-semibold text-[#202B24] transition-colors hover:border-[#16834A] hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:border-[#28382E] dark:bg-[#1D2A22] dark:text-[#ECF2EE] dark:hover:border-[#34C776] dark:hover:bg-[#23362B] dark:hover:text-[#6EE7A0]"
               >
-                Track Order
+                {t("Track Order")}
               </Link>
             </div>
 
             <p className="mt-4 text-xs font-medium text-[#68736B] dark:text-[#A1B0A6]">
-              Combine any kg-priced vegetables in your cart to reach{" "}
-              <span className="font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                {minKg} {ORDER_CONFIG.weightUnit}
-              </span>{" "}
-              minimum order weight before checkout.
+              {t(
+                "Combine any kg-priced vegetables in your cart to reach {{kg}} KG minimum order weight before checkout.",
+                { kg: minKg }
+              )}
             </p>
           </div>
 
@@ -88,9 +92,9 @@ export function HeroSection() {
                 className="aspect-video w-full object-cover"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DDE6DF] bg-[#F8FAF8] px-4 py-2.5 text-xs font-medium text-[#202B24] dark:border-[#28382E] dark:bg-[#1D2A22] dark:text-[#ECF2EE]">
-                <span>Wholesale Produce Supply &middot; Tamil Nadu</span>
+                <span>{t("Wholesale Produce Supply · Tamil Nadu")}</span>
                 <span className="font-semibold text-[#105C37] dark:text-[#6EE7A0]">
-                  Minimum Order: {minKg} KG
+                  {t("Minimum Order: {{kg}} KG", { kg: minKg })}
                 </span>
               </div>
             </div>

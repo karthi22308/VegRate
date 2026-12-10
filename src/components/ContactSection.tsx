@@ -3,10 +3,12 @@
 import { Building2, Mail, MapPin, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/src/config/site";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 export function ContactSection() {
   const { contact } = SITE_CONFIG;
   const { storeSettings } = useCart();
+  const { t } = useLanguage();
   const { email, phone } = storeSettings.businessProfile;
 
   return (
@@ -18,13 +20,13 @@ export function ContactSection() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#16834A] dark:text-[#34C776]">
-              Contact Wholesale Desk
+              {t("Contact Wholesale Desk")}
             </span>
             <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-              Direct business enquiries &amp; order support
+              {t("Direct business enquiries & order support")}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
-              {contact.responseNote}
+              {t(contact.responseNote)}
             </p>
           </div>
 
@@ -34,7 +36,7 @@ export function ContactSection() {
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                Wholesale Order Email
+                {t("Wholesale Order Email")}
               </h3>
               <a
                 href={`mailto:${email}`}
@@ -43,7 +45,7 @@ export function ContactSection() {
                 {email}
               </a>
               <p className="mt-2 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                For standing kitchen supply schedules and bulk enquiries.
+                {t("For standing kitchen supply schedules and bulk enquiries.")}
               </p>
             </div>
 
@@ -52,7 +54,7 @@ export function ContactSection() {
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                Wholesale Order Desk Phone
+                {t("Wholesale Order Desk Phone")}
               </h3>
               <a
                 href={`tel:+91${phone}`}
@@ -61,7 +63,7 @@ export function ContactSection() {
                 {phone}
               </a>
               <p className="mt-2 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                Direct telephone support for order confirmation and dispatch queries.
+                {t("Direct telephone support for order confirmation and dispatch queries.")}
               </p>
             </div>
 
@@ -71,7 +73,7 @@ export function ContactSection() {
                   <Building2 className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  Dispatch Hub Address
+                  {t("Dispatch Hub Address")}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[#202B24] dark:text-[#ECF2EE]">
                   {contact.address}
@@ -84,13 +86,13 @@ export function ContactSection() {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mt-4 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                Service Coverage
+                {t("Service Coverage")}
               </h3>
               <p className="mt-1 text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                {contact.coverageLabel}
+                {t(contact.coverageLabel)}
               </p>
               <p className="mt-2 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                Supplying hotels, restaurants, caterers, and retailers across Tamil Nadu.
+                {t("Supplying hotels, restaurants, caterers, and retailers across Tamil Nadu.")}
               </p>
             </div>
           </div>

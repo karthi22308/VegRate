@@ -28,7 +28,7 @@ export function Header() {
 
         <nav
           className="hidden items-center gap-1 lg:flex"
-          aria-label="Primary navigation"
+          aria-label={t("Primary navigation")}
         >
           {NAV_ITEMS.map((item) => (
             <Link
@@ -45,7 +45,10 @@ export function Header() {
           <button
             type="button"
             onClick={openDrawer}
-            aria-label={`Open shopping cart drawer (${totals.distinctItems} items, ${totals.totalWeightKg} KG)`}
+            aria-label={t("Open shopping cart drawer ({{items}} items, {{kg}} KG)", {
+              items: totals.distinctItems,
+              kg: totals.totalWeightKg,
+            })}
             className="relative inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#DDE6DF] bg-white px-3 text-sm font-semibold text-[#202B24] transition-colors hover:border-[#16834A] hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] max-[380px]:hidden dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:border-[#34C776] dark:hover:bg-[#1D2A22]"
           >
             <ShoppingCart className="h-4 w-4 text-[#16834A] dark:text-[#34C776]" aria-hidden="true" />
@@ -61,7 +64,7 @@ export function Header() {
             href="/cart"
             className="hidden min-h-[40px] items-center gap-1.5 rounded-md bg-[#16834A] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] sm:inline-flex"
           >
-            View Cart
+            {t("View Cart")}
           </Link>
 
           <LanguageToggle />
@@ -73,7 +76,7 @@ export function Header() {
             className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#DDE6DF] bg-white text-[#202B24] transition-colors hover:bg-[#EAF6EE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] lg:hidden dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22]"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={t(mobileMenuOpen ? "Close navigation menu" : "Open navigation menu")}
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -89,7 +92,7 @@ export function Header() {
           id="mobile-navigation"
           className="border-t border-[#DDE6DF] bg-white px-4 pb-5 pt-3 lg:hidden dark:border-[#28382E] dark:bg-[#16201A]"
         >
-          <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+          <nav className="flex flex-col gap-1" aria-label={t("Mobile navigation")}>
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
@@ -106,7 +109,7 @@ export function Header() {
               className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#16834A] px-4 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#105C37]"
             >
               <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              View Cart ({totals.distinctItems} items &middot; {totals.totalWeightKg} KG)
+              {t("View Cart")} ({totals.distinctItems} · {totals.totalWeightKg} KG)
             </Link>
           </nav>
         </div>

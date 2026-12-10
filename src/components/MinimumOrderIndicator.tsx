@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Scale } from "lucide-react";
 import type { CartTotals } from "@/src/types/order";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 interface MinimumOrderIndicatorProps {
   totals: CartTotals;
@@ -12,6 +13,7 @@ export function MinimumOrderIndicator({
   totals,
   compact = false,
 }: MinimumOrderIndicatorProps) {
+  const { t } = useLanguage();
   const { totalWeightKg, minimumOrderKg, remainingKg, isMinimumMet, progressPercent } =
     totals;
 
@@ -41,10 +43,10 @@ export function MinimumOrderIndicator({
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
             <span>
               {isMinimumMet
-                ? "Minimum order quantity reached. You can proceed."
+                ? t("Minimum order quantity reached. You can proceed.")
                 : totalWeightKg === 0
-                  ? `Minimum order: ${minimumOrderKg} KG across selected kg-priced vegetables.`
-                  : `Your order is ${totalWeightKg} KG. Add another ${remainingKg} KG to meet our minimum order requirement.`}
+                  ? t("Minimum order: {{kg}} KG across selected kg-priced vegetables.", { kg: minimumOrderKg })
+                  : t("Your order is {{current}} KG. Add another {{remaining}} KG to meet our minimum order requirement.", { current: totalWeightKg, remaining: remainingKg })}
             </span>
             <span className="font-mono text-xs tabular-nums">
               {totalWeightKg} / {minimumOrderKg} KG

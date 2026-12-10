@@ -22,7 +22,7 @@ interface ProductCardProps {
 
 export function ProductCard({ item }: ProductCardProps) {
   const { addItem, getItemQuantity, storeSettings } = useCart();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [quantity, setQuantity] = useState<number>(
     ORDER_CONFIG.initialSelectorQuantity
   );
@@ -31,6 +31,7 @@ export function ProductCard({ item }: ProductCardProps) {
 
   const isAvailable = item.availability === "Available" && storeSettings.storeOpen;
   const inCartQty = getItemQuantity(item.id);
+  const translatedName = item.tamilName ?? t(item.name);
   const priceRangeText = formatPriceRange(item.minPrice, item.maxPrice, item.unit);
   const resolvedImageSrc = imgFailed
     ? DEFAULT_PRODUCT_IMAGE
@@ -70,7 +71,7 @@ export function ProductCard({ item }: ProductCardProps) {
             }`}
           />
           <span className="absolute left-2.5 top-2.5 rounded bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#202B24] shadow-2xs dark:bg-[#16201A]/95 dark:text-[#ECF2EE]">
-            {item.category}
+            {t(item.category)}
           </span>
           <span
             className={`absolute right-2.5 top-2.5 rounded px-2 py-0.5 text-[11px] font-semibold shadow-2xs ${
@@ -79,17 +80,17 @@ export function ProductCard({ item }: ProductCardProps) {
                 : "bg-zinc-700 text-zinc-100"
             }`}
           >
-            {item.availability}
+            {t(item.availability)}
           </span>
         </div>
 
         <div className="p-4">
           <h3 className="text-base font-semibold leading-snug text-[#202B24] dark:text-[#ECF2EE]">
-            {language === "ta" && item.tamilName ? item.tamilName : item.name}
+            {language === "ta" ? translatedName : item.name}
           </h3>
-          {item.tamilName ? (
+          {translatedName !== item.name ? (
             <p className="mt-0.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              {language === "ta" ? item.name : item.tamilName}
+              {language === "ta" ? item.name : translatedName}
             </p>
           ) : null}
 
@@ -100,20 +101,23 @@ export function ProductCard({ item }: ProductCardProps) {
               </span>
               {priceRangeText ? (
                 <p className="mt-0.5 text-xs text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
-                  Range: {priceRangeText}
+                  {t("Range: {{range}}", { range: priceRangeText })}
                 </p>
               ) : null}
             </div>
             {inCartQty > 0 ? (
               <span className="rounded bg-[#EAF6EE] px-2 py-1 text-xs font-semibold text-[#105C37] tabular-nums dark:bg-[#1B3325] dark:text-[#6EE7A0]">
-                In cart: {inCartQty} {item.unit.toUpperCase()}
+                {t("In cart: {{quantity}} {{unit}}", {
+                  quantity: inCartQty,
+                  unit: item.unit.toUpperCase(),
+                })}
               </span>
             ) : null}
           </div>
 
           {descriptionText ? (
             <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
-              {descriptionText}
+              {t(descriptionText)}
             </p>
           ) : null}
         </div>
@@ -127,7 +131,7 @@ export function ProductCard({ item }: ProductCardProps) {
                 quantity={quantity}
                 unit={item.unit}
                 step={step}
-                ariaLabelPrefix={item.name}
+                ariaLabelPrefix={t("Quantity")}
                 onChange={setQuantity}
                 disabled={!storeSettings.storeOpen}
                 size="sm"
@@ -148,16 +152,19 @@ export function ProductCard({ item }: ProductCardProps) {
               }`}
             >
               {!storeSettings.storeOpen ? (
-                "Store Ordering Paused"
+                t("Store Ordering Paused")
               ) : justAdded ? (
                 <>
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  Added {quantity} {item.unit.toUpperCase()}
+                  {t("Added {{quantity}} {{unit}}", {
+                    quantity,
+                    unit: item.unit.toUpperCase(),
+                  })}
                 </>
               ) : (
                 <>
                   <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                  Add to Cart
+                  {t("Add to Cart")}
                 </>
               )}
             </button>
@@ -165,14 +172,14 @@ export function ProductCard({ item }: ProductCardProps) {
         ) : (
           <div className="space-y-2">
             <p className="text-xs font-medium text-[#68736B] dark:text-[#A1B0A6]">
-              Temporarily out of wholesale arrival today.
+              {t("Temporarily out of wholesale arrival today.")}
             </p>
             <button
               type="button"
               disabled
               className="flex min-h-[40px] w-full cursor-not-allowed items-center justify-center rounded-md border border-[#DDE6DF] bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-500 dark:border-[#28382E] dark:bg-zinc-800/60 dark:text-zinc-400"
             >
-              Currently Unavailable
+              {t("Currently Unavailable")}
             </button>
           </div>
         )}

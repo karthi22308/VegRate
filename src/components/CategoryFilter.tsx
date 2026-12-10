@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/context/LanguageContext";
 interface CategoryFilterProps {
   categories: string[];
   countsByCategory: Record<string, number>;
@@ -15,19 +16,20 @@ export function CategoryFilter({
   selectedCategory,
   onSelectCategory,
 }: CategoryFilterProps) {
+  const { t } = useLanguage();
   const options = ["All Vegetables", ...categories];
 
   return (
     <div id="categories" className="scroll-mt-24">
       <div className="mb-2.5 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-          Browse by Category
+          {t("Browse by Category")}
         </span>
       </div>
       <div
         className="flex flex-wrap gap-2"
         role="tablist"
-        aria-label="Vegetable categories"
+        aria-label={t("Vegetable categories")}
       >
         {options.map((category) => {
           const isActive = selectedCategory === category;
@@ -49,7 +51,7 @@ export function CategoryFilter({
                   : "border-[#DDE6DF] bg-white text-[#202B24] hover:border-[#16834A]/50 hover:bg-[#EAF6EE] hover:text-[#105C37] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:border-[#34C776]/50 dark:hover:bg-[#1D2A22] dark:hover:text-[#6EE7A0]"
               }`}
             >
-              <span>{category}</span>
+              <span>{t(category)}</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums ${
                   isActive

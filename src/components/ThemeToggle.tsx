@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 const STORAGE_KEY = "vegrate-theme";
 const THEME_EVENT = "vegrate-theme-change";
@@ -32,6 +33,7 @@ function getServerTheme(): "light" | "dark" {
 }
 
 export function ThemeToggle() {
+  const { t } = useLanguage();
   const theme = useSyncExternalStore(
     subscribeTheme,
     getClientTheme,
@@ -55,8 +57,8 @@ export function ThemeToggle() {
       type="button"
       onClick={handleToggle}
       aria-pressed={isDark}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={t(isDark ? "Switch to light mode" : "Switch to dark mode")}
+      title={t(isDark ? "Switch to light mode" : "Switch to dark mode")}
       className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#DDE6DF] bg-white px-2.5 text-sm font-medium text-[#202B24] transition-colors hover:border-[#16834A]/50 hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:border-[#34C776]/50 dark:hover:bg-[#1D2A22] dark:hover:text-[#6EE7A0]"
     >
       {isDark ? (
@@ -64,7 +66,7 @@ export function ThemeToggle() {
       ) : (
         <Moon className="h-4 w-4 text-[#105C37]" aria-hidden="true" />
       )}
-      <span className="hidden xl:inline">{isDark ? "Light" : "Dark"}</span>
+      <span className="hidden xl:inline">{t(isDark ? "Light" : "Dark")}</span>
     </button>
   );
 }

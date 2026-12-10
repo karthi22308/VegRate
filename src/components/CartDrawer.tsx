@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 import { isKgUnit } from "@/src/lib/cart";
 import { formatINR, formatPriceWithUnit } from "@/src/lib/prices";
 import { getProductImageSrc } from "@/src/lib/productImages";
@@ -13,6 +14,7 @@ import { MinimumOrderIndicator } from "./MinimumOrderIndicator";
 import { QuantitySelector } from "./QuantitySelector";
 
 export function CartDrawer() {
+  const { language, t } = useLanguage();
   const {
     items,
     totals,
@@ -57,18 +59,19 @@ export function CartDrawer() {
               id="cart-drawer-title"
               className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]"
             >
-              Wholesale Order Cart
+              {t("Wholesale Order Cart")}
             </h2>
             <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
-              {totals.distinctItems} product
-              {totals.distinctItems === 1 ? "" : "s"} &middot;{" "}
-              {totals.totalWeightKg} KG total
+              {t("{{count}} products · {{kg}} KG total", {
+                count: totals.distinctItems,
+                kg: totals.totalWeightKg,
+              })}
             </p>
           </div>
           <button
             type="button"
             onClick={closeDrawer}
-            aria-label="Close cart drawer"
+            aria-label={t("Close cart drawer")}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#DDE6DF] text-[#202B24] transition-colors hover:bg-[#EAF6EE] dark:border-[#28382E] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -87,18 +90,17 @@ export function CartDrawer() {
                 aria-hidden="true"
               />
               <h3 className="mt-3 text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                Your wholesale cart is empty
+                {t("Your wholesale cart is empty")}
               </h3>
               <p className="mt-1 max-w-xs text-sm text-[#68736B] dark:text-[#A1B0A6]">
-                Add vegetables in kilogram quantities to build an order of at least{" "}
-                {totals.minimumOrderKg} KG.
+                {t("Add vegetables in kilogram quantities to build an order of at least {{kg}} KG.", { kg: totals.minimumOrderKg })}
               </p>
               <Link
                 href="/#vegetables"
                 onClick={closeDrawer}
                 className="mt-5 inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-[#16834A] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
               >
-                Explore Vegetables
+                {t("Explore Vegetables")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -127,9 +129,14 @@ export function CartDrawer() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <p className="text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                              {item.name}
+                              {language === "ta"
+                                ? item.tamilName ?? t(item.name)
+                                : item.name}
                             </p>
-                            {item.tamilName ? <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
+                            {language === "ta" &&
+                            (item.tamilName ?? t(item.name)) !== item.name ? (
+                              <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.name}</p>
+                            ) : null}
                             <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
                               {formatPriceWithUnit(item.unitPrice, item.unit)}
                             </p>
@@ -137,7 +144,7 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => removeItem(item.productId)}
-                            aria-label={`Remove ${item.name} from cart`}
+                            aria-label={t("Remove item from cart")}
                             className="rounded p-1 text-[#68736B] transition-colors hover:bg-red-50 hover:text-red-700 dark:text-[#A1B0A6] dark:hover:bg-red-950/40 dark:hover:text-red-300"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -150,7 +157,7 @@ export function CartDrawer() {
                             unit={item.unit}
                             step={step}
                             size="sm"
-                            ariaLabelPrefix={item.name}
+                            ariaLabelPrefix={language === "ta" ? item.tamilName ?? t(item.name) : item.name}
                             onChange={(qty) => setItemQuantity(item.productId, qty)}
                           />
                           <span className="text-sm font-bold text-[#105C37] tabular-nums dark:text-[#34C776]">
@@ -170,21 +177,21 @@ export function CartDrawer() {
           <div className="border-t border-[#DDE6DF] bg-[#F8FAF8] px-5 py-4 dark:border-[#28382E] dark:bg-[#131C16]">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-[#68736B] dark:text-[#A1B0A6]">
-                <span>Total weight (kg items)</span>
+                <span>{t("Total weight (kg items)")}</span>
                 <span className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
                   {totals.totalWeightKg} KG
                 </span>
               </div>
               {totals.totalNonKgUnits > 0 ? (
                 <div className="flex justify-between text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                  <span>Other units (bunch / piece)</span>
+                  <span>{t("Other units (bunch / piece)")}</span>
                   <span className="font-semibold tabular-nums">
                     {totals.totalNonKgUnits}
                   </span>
                 </div>
               ) : null}
               <div className="flex justify-between border-t border-[#DDE6DF] pt-2 text-base font-bold text-[#202B24] dark:border-[#28382E] dark:text-[#ECF2EE]">
-                <span>Estimated Total</span>
+                <span>{t("Estimated Total")}</span>
                 <span className="text-[#105C37] tabular-nums dark:text-[#34C776]">
                   {formatINR(totals.estimatedTotal)}
                 </span>
@@ -197,7 +204,7 @@ export function CartDrawer() {
                 onClick={closeDrawer}
                 className="flex min-h-[42px] items-center justify-center rounded-md border border-[#CBD8CF] bg-white px-3 text-sm font-semibold text-[#202B24] transition-colors hover:bg-[#EAF6EE] hover:text-[#105C37] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE]"
               >
-                View Cart
+                {t("View Cart")}
               </Link>
               {totals.isMinimumMet && storeSettings.storeOpen ? (
                 <Link
@@ -205,7 +212,7 @@ export function CartDrawer() {
                   onClick={closeDrawer}
                   className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-md bg-[#16834A] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
                 >
-                  Checkout
+                  {t("Checkout")}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : (
@@ -214,14 +221,17 @@ export function CartDrawer() {
                   disabled
                   title={
                     !storeSettings.storeOpen
-                      ? "Store ordering is currently paused"
-                      : `Add another ${totals.remainingKg} KG to reach ${totals.minimumOrderKg} KG minimum`
+                      ? t("Store ordering is currently paused")
+                        : t("Add another {{remaining}} KG to reach {{minimum}} KG minimum", {
+                            remaining: totals.remainingKg,
+                            minimum: totals.minimumOrderKg,
+                          })
                   }
                   className="flex min-h-[42px] cursor-not-allowed items-center justify-center rounded-md bg-zinc-300 px-3 text-sm font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                 >
                   {!storeSettings.storeOpen
-                    ? "Paused"
-                    : `Min ${totals.minimumOrderKg} KG`}
+                    ? t("Paused")
+                    : t("Min {{kg}} KG", { kg: totals.minimumOrderKg })}
                 </button>
               )}
             </div>
@@ -231,7 +241,7 @@ export function CartDrawer() {
               onClick={clearCart}
               className="mt-2.5 w-full text-center text-xs font-medium text-[#68736B] underline-offset-2 hover:text-red-700 hover:underline dark:text-[#A1B0A6] dark:hover:text-red-300"
             >
-              Clear all items
+              {t("Clear all items")}
             </button>
           </div>
         ) : null}

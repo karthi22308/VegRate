@@ -24,6 +24,7 @@ import type { PaymentMethod } from "@/src/types/v2";
 import { OrderConfirmation } from "./OrderConfirmation";
 import { OrderSummary } from "./OrderSummary";
 import { calculatePayment } from "@/src/lib/payment";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 declare global {
   interface Window {
@@ -88,6 +89,7 @@ async function loadRazorpayCheckoutScript(): Promise<boolean> {
 }
 
 export function CheckoutForm() {
+  const { t } = useLanguage();
   const {
     items,
     totals,
@@ -211,11 +213,15 @@ export function CheckoutForm() {
       : null;
 
     if (!response.ok) {
-      const message =
-        payload && typeof payload.error === "string"
-          ? payload.error
-          : `Order submission failed (HTTP ${response.status}). Please try again.`;
-      setSubmitError(message);
+      if (payload && typeof payload.error === "string") {
+        setSubmitError(t(payload.error));
+      } else {
+        setSubmitError(
+          t("Order submission failed (HTTP {{status}}). Please try again.", {
+            status: response.status,
+          })
+        );
+      }
       setIsSubmitting(false);
       return;
     }
@@ -385,7 +391,9 @@ export function CheckoutForm() {
         // Non-blocking
       }
       setSubmitError(
-        `Payment failed (${errDesc}). You can retry Razorpay payment or choose Cash on Delivery.`
+        t("Payment failed ({{reason}}). You can retry Razorpay payment or choose Cash on Delivery.", {
+          reason: errDesc,
+        })
       );
       setIsSubmitting(false);
     });
@@ -411,7 +419,10 @@ export function CheckoutForm() {
 
     if (!totals.isMinimumMet) {
       setSubmitError(
-        `Minimum order is ${totals.minimumOrderKg} KG. Add another ${totals.remainingKg} KG before submitting.`
+        t("Minimum order is {{minimum}} KG. Add another {{remaining}} KG before submitting.", {
+          minimum: totals.minimumOrderKg,
+          remaining: totals.remainingKg,
+        })
       );
       return;
     }
@@ -473,15 +484,14 @@ export function CheckoutForm() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Shopping Cart
+          {t("Back to Shopping Cart")}
         </Link>
 
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-          Wholesale Order Checkout
+          {t("Wholesale Order Checkout")}
         </h1>
         <p className="mt-1 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-          Provide your business contact, delivery address, and payment method to
-          complete your wholesale order.
+          {t("Provide your business contact, delivery address, and payment method to complete your wholesale order.")}
         </p>
 
         {settingsError ? (
@@ -490,7 +500,7 @@ export function CheckoutForm() {
             className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{settingsError}</span>
+            <span>{t(settingsError)}</span>
           </div>
         ) : null}
 
@@ -499,17 +509,16 @@ export function CheckoutForm() {
         ) : items.length === 0 ? (
           <div className="mt-8 rounded-lg border border-[#DDE6DF] bg-white p-8 text-center dark:border-[#28382E] dark:bg-[#16201A]">
             <h2 className="text-lg font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-              No vegetables in your cart yet
+              {t("No vegetables in your cart yet")}
             </h2>
             <p className="mt-1 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Add at least {totals.minimumOrderKg} KG of vegetables before
-              proceeding to checkout.
+              {t("Add at least {{kg}} KG of vegetables before proceeding to checkout.", { kg: totals.minimumOrderKg })}
             </p>
             <Link
               href="/#vegetables"
               className="mt-5 inline-flex min-h-[44px] items-center rounded-md bg-[#16834A] px-5 py-2 text-sm font-semibold text-white hover:bg-[#105C37]"
             >
-              Browse Vegetable Catalogue
+              {t("Browse Vegetable Catalogue")}
             </Link>
           </div>
         ) : (
@@ -526,8 +535,7 @@ export function CheckoutForm() {
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Wholesale ordering is temporarily paused by the store
-                    administrator.
+                    {t("Wholesale ordering is temporarily paused by the store administrator.")}
                   </span>
                 </div>
               ) : null}
@@ -541,17 +549,17 @@ export function CheckoutForm() {
                     className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-400"
                     aria-hidden="true"
                   />
-                  <span>{submitError}</span>
+                  <span>{t(submitError)}</span>
                 </div>
               ) : null}
 
               <div className="rounded-lg border border-[#DDE6DF] bg-white p-5 shadow-2xs sm:p-6 dark:border-[#28382E] dark:bg-[#16201A]">
                 <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
-                  1. Business &amp; Contact Information
+                  1. {t("Business & Contact Information")}
                 </h2>
 
                 <div className="hidden" aria-hidden="true">
-                  <label htmlFor="company-website">Company Website</label>
+                  <label htmlFor="company-website">{t("Company Website")}</label>
                   <input
                     id="company-website"
                     type="text"
@@ -568,7 +576,7 @@ export function CheckoutForm() {
                       htmlFor="customer-name"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Contact Person&apos;s Name <span className="text-red-600">*</span>
+                      {t("Contact Person's Name")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="customer-name"
@@ -576,12 +584,12 @@ export function CheckoutForm() {
                       required
                       value={form.name}
                       onChange={(e) => handleFieldChange("name", e.target.value)}
-                      placeholder="e.g., Ramesh Kumar"
+                      placeholder={t("e.g., Ramesh Kumar")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.name ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.name}
+                        {t(errors.name)}
                       </p>
                     ) : null}
                   </div>
@@ -591,7 +599,7 @@ export function CheckoutForm() {
                       htmlFor="business-name"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Business or Hotel Name <span className="text-red-600">*</span>
+                      {t("Business or Hotel Name")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="business-name"
@@ -601,12 +609,12 @@ export function CheckoutForm() {
                       onChange={(e) =>
                         handleFieldChange("businessName", e.target.value)
                       }
-                      placeholder="e.g., Sri Annapoorna Kitchens"
+                      placeholder={t("e.g., Sri Annapoorna Kitchens")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.businessName ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.businessName}
+                        {t(errors.businessName)}
                       </p>
                     ) : null}
                   </div>
@@ -616,7 +624,7 @@ export function CheckoutForm() {
                       htmlFor="customer-phone"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Mobile Number (10-digit) <span className="text-red-600">*</span>
+                      {t("Mobile Number (10-digit)")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="customer-phone"
@@ -625,12 +633,12 @@ export function CheckoutForm() {
                       required
                       value={form.phone}
                       onChange={(e) => handleFieldChange("phone", e.target.value)}
-                      placeholder="e.g., 9876543210"
+                      placeholder={t("e.g., 9876543210")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.phone ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.phone}
+                        {t(errors.phone)}
                       </p>
                     ) : null}
                   </div>
@@ -640,7 +648,7 @@ export function CheckoutForm() {
                       htmlFor="customer-email"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Email Address <span className="text-red-600">*</span>
+                      {t("Email Address")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="customer-email"
@@ -648,12 +656,12 @@ export function CheckoutForm() {
                       required
                       value={form.email}
                       onChange={(e) => handleFieldChange("email", e.target.value)}
-                      placeholder="e.g., purchase@hotel.in"
+                      placeholder={t("e.g., purchase@hotel.in")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.email ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.email}
+                        {t(errors.email)}
                       </p>
                     ) : null}
                   </div>
@@ -662,7 +670,7 @@ export function CheckoutForm() {
 
               <div className="rounded-lg border border-[#DDE6DF] bg-white p-5 shadow-2xs sm:p-6 dark:border-[#28382E] dark:bg-[#16201A]">
                 <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
-                  2. Delivery Address &amp; Dispatch Preferences
+                  2. {t("Delivery Address & Dispatch Preferences")}
                 </h2>
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -671,7 +679,7 @@ export function CheckoutForm() {
                       htmlFor="delivery-address"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Delivery Address <span className="text-red-600">*</span>
+                      {t("Delivery Address")} <span className="text-red-600">*</span>
                     </label>
                     <textarea
                       id="delivery-address"
@@ -679,12 +687,12 @@ export function CheckoutForm() {
                       required
                       value={form.address}
                       onChange={(e) => handleFieldChange("address", e.target.value)}
-                      placeholder="Door number, street name, market/kitchen receiving point"
+                      placeholder={t("Door number, street name, market/kitchen receiving point")}
                       className="mt-1.5 w-full rounded-md border border-[#CBD8CF] bg-white px-3 py-2.5 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.address ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.address}
+                        {t(errors.address)}
                       </p>
                     ) : null}
                   </div>
@@ -694,7 +702,7 @@ export function CheckoutForm() {
                       htmlFor="delivery-city"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      City / Town <span className="text-red-600">*</span>
+                      {t("City / Town")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="delivery-city"
@@ -702,12 +710,12 @@ export function CheckoutForm() {
                       required
                       value={form.city}
                       onChange={(e) => handleFieldChange("city", e.target.value)}
-                      placeholder="e.g., Coimbatore"
+                      placeholder={t("e.g., Coimbatore")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.city ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.city}
+                        {t(errors.city)}
                       </p>
                     ) : null}
                   </div>
@@ -717,7 +725,7 @@ export function CheckoutForm() {
                       htmlFor="delivery-district"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      District <span className="text-red-600">*</span>
+                      {t("District")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="delivery-district"
@@ -726,7 +734,7 @@ export function CheckoutForm() {
                       required
                       value={form.district}
                       onChange={(e) => handleFieldChange("district", e.target.value)}
-                      placeholder="Select or type district"
+                      placeholder={t("Select or type district")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     <datalist id="tamil-nadu-districts">
@@ -736,7 +744,7 @@ export function CheckoutForm() {
                     </datalist>
                     {errors.district ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.district}
+                        {t(errors.district)}
                       </p>
                     ) : null}
                   </div>
@@ -746,7 +754,7 @@ export function CheckoutForm() {
                       htmlFor="delivery-pincode"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      PIN Code <span className="text-red-600">*</span>
+                      {t("PIN Code")} <span className="text-red-600">*</span>
                     </label>
                     <input
                       id="delivery-pincode"
@@ -756,12 +764,12 @@ export function CheckoutForm() {
                       required
                       value={form.pincode}
                       onChange={(e) => handleFieldChange("pincode", e.target.value)}
-                      placeholder="e.g., 641001"
+                      placeholder={t("e.g., 641001")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.pincode ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.pincode}
+                        {t(errors.pincode)}
                       </p>
                     ) : null}
                   </div>
@@ -771,9 +779,9 @@ export function CheckoutForm() {
                       htmlFor="gst-number"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      GST Number{" "}
+                      {t("GST Number")}{" "}
                       <span className="text-xs font-normal text-[#68736B] dark:text-[#A1B0A6]">
-                        (Optional)
+                        {t("(Optional)")}
                       </span>
                     </label>
                     <input
@@ -782,12 +790,12 @@ export function CheckoutForm() {
                       maxLength={15}
                       value={form.gstNumber}
                       onChange={(e) => handleFieldChange("gstNumber", e.target.value)}
-                      placeholder="e.g., 33AABCU9603R1ZM"
+                      placeholder={t("e.g., 33AABCU9603R1ZM")}
                       className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 font-mono text-sm uppercase text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.gstNumber ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.gstNumber}
+                        {t(errors.gstNumber)}
                       </p>
                     ) : null}
                   </div>
@@ -797,9 +805,9 @@ export function CheckoutForm() {
                       htmlFor="delivery-date"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Preferred Delivery Date{" "}
+                      {t("Preferred Delivery Date")}{" "}
                       <span className="text-xs font-normal text-[#68736B] dark:text-[#A1B0A6]">
-                        (Optional)
+                        {t("(Optional)")}
                       </span>
                     </label>
                     <input
@@ -814,7 +822,7 @@ export function CheckoutForm() {
                     />
                     {errors.preferredDeliveryDate ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.preferredDeliveryDate}
+                        {t(errors.preferredDeliveryDate)}
                       </p>
                     ) : null}
                   </div>
@@ -824,9 +832,9 @@ export function CheckoutForm() {
                       htmlFor="additional-instructions"
                       className="block text-sm font-medium text-[#202B24] dark:text-[#ECF2EE]"
                     >
-                      Additional Instructions{" "}
+                      {t("Additional Instructions")}{" "}
                       <span className="text-xs font-normal text-[#68736B] dark:text-[#A1B0A6]">
-                        (Optional)
+                        {t("(Optional)")}
                       </span>
                     </label>
                     <textarea
@@ -837,12 +845,12 @@ export function CheckoutForm() {
                       onChange={(e) =>
                         handleFieldChange("additionalInstructions", e.target.value)
                       }
-                      placeholder="Preferred morning delivery window, ripeness preference, or gate access instructions"
+                      placeholder={t("Preferred morning delivery window, ripeness preference, or gate access instructions")}
                       className="mt-1.5 w-full rounded-md border border-[#CBD8CF] bg-white px-3 py-2.5 text-sm text-[#202B24] focus:border-[#16834A] focus:outline-none focus:ring-2 focus:ring-[#16834A]/20 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:text-[#ECF2EE]"
                     />
                     {errors.additionalInstructions ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                        {errors.additionalInstructions}
+                        {t(errors.additionalInstructions)}
                       </p>
                     ) : null}
                   </div>
@@ -851,41 +859,40 @@ export function CheckoutForm() {
 
               <div className="rounded-lg border border-[#DDE6DF] bg-white p-5 shadow-2xs sm:p-6 dark:border-[#28382E] dark:bg-[#16201A]">
                 <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
-                  3. Payment Method
+                  3. {t("Payment Method")}
                 </h2>
                 <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                  All totals are verified against live wholesale rates on our server
-                  before payment or invoice creation.
+                  {t("All totals are verified against live wholesale rates on our server before payment or invoice creation.")}
                 </p>
 
                 {noPaymentMethodsEnabled ? (
                   <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
-                    No payment options are currently enabled. Please contact iFresh.
+                    {t("No payment options are currently enabled. Please contact iFresh.")}
                   </p>
                 ) : (
                   <>
                   {advanceMandatory ? (
                     <div className="mt-4 space-y-3">
                       <p className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-                        An advance payment of at least {minimumAdvancePercentage}% is required to process your order.
+                        {t("An advance payment of at least {{percentage}}% is required to process your order.", { percentage: minimumAdvancePercentage })}
                       </p>
                       <div className="grid gap-3 sm:grid-cols-2">
                         {minimumAdvancePercentage < 100 ? (
                           <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 border-[#16834A]">
                             <input type="radio" name="payment_choice" checked={paymentChoice === "ADVANCE"} onChange={() => setPaymentChoice("ADVANCE")} className="mt-1 accent-[#16834A]" />
                             <div>
-                              <div className="text-sm font-semibold">Pay Required Advance</div>
+                              <div className="text-sm font-semibold">{t("Pay Required Advance")}</div>
                               <div className="mt-1 text-lg font-bold text-[#16834A]">₹{paymentCalculation.minimumAdvanceAmount.toLocaleString("en-IN")}</div>
-                              <div className="text-xs text-[#68736B]">Remaining: ₹{paymentCalculation.remainingBalance.toLocaleString("en-IN")}</div>
+                              <div className="text-xs text-[#68736B]">{t("Remaining: ₹{{amount}}", { amount: paymentCalculation.remainingBalance.toLocaleString("en-IN") })}</div>
                             </div>
                           </label>
                         ) : null}
                         <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 border-[#16834A]">
                           <input type="radio" name="payment_choice" checked={paymentChoice === "FULL"} onChange={() => setPaymentChoice("FULL")} className="mt-1 accent-[#16834A]" />
                           <div>
-                            <div className="text-sm font-semibold">Pay Full Amount</div>
+                            <div className="text-sm font-semibold">{t("Pay Full Amount")}</div>
                             <div className="mt-1 text-lg font-bold text-[#16834A]">₹{paymentCalculation.cartTotal.toLocaleString("en-IN")}</div>
-                            <div className="text-xs text-[#68736B]">Remaining: ₹0</div>
+                            <div className="text-xs text-[#68736B]">{t("Remaining: ₹0")}</div>
                           </div>
                         </label>
                       </div>
@@ -915,11 +922,10 @@ export function CheckoutForm() {
                         <div>
                           <div className="flex items-center gap-1.5 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
                             <CreditCard className="h-4 w-4 text-[#16834A]" aria-hidden="true" />
-                            Pay Online (Razorpay)
+                            {t("Pay Online (Razorpay)")}
                           </div>
                           <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                            UPI, NetBanking, corporate cards &amp; instant invoice
-                            verification.
+                            {t("UPI, NetBanking, corporate cards & instant invoice verification.")}
                           </p>
                         </div>
                       </label>
@@ -948,11 +954,10 @@ export function CheckoutForm() {
                         <div>
                           <div className="flex items-center gap-1.5 text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
                             <Banknote className="h-4 w-4 text-[#16834A]" aria-hidden="true" />
-                            Cash on Delivery (COD)
+                            {t("Cash on Delivery (COD)")}
                           </div>
                           <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                            Generate your invoice now and settle payment upon wholesale
-                            delivery.
+                            {t("Generate your invoice now and settle payment upon wholesale delivery.")}
                           </p>
                         </div>
                       </label>
@@ -969,7 +974,7 @@ export function CheckoutForm() {
               <div className="rounded-lg border border-[#CBE3D3] bg-[#EAF6EE]/70 p-4 text-xs leading-relaxed text-[#105C37] dark:border-[#28513A] dark:bg-[#1B3325]/60 dark:text-[#A7F3C4]">
                 <div className="flex items-start gap-2">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{ORDER_CONFIG.disclaimerText}</span>
+                  <span>{t(ORDER_CONFIG.disclaimerText)}</span>
                 </div>
               </div>
 
@@ -986,12 +991,12 @@ export function CheckoutForm() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    {submittingLabel}
+                    {t(submittingLabel)}
                   </>
                 ) : effectivePaymentMethod === "RAZORPAY" ? (
-                  "Proceed to Razorpay Payment"
+                  t("Proceed to Razorpay Payment")
                 ) : (
-                  "Place Cash on Delivery Order"
+                  t("Place Cash on Delivery Order")
                 )}
               </button>
             </div>

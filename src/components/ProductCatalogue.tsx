@@ -11,6 +11,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 import { filterAndSortProducts, formatINR } from "@/src/lib/prices";
 import type { PriceDatasetLoadResult, SortOption } from "@/src/types/prices";
 import { CategoryFilter } from "./CategoryFilter";
@@ -26,10 +27,11 @@ interface ProductCatalogueProps {
 }
 
 export function ProductCatalogueSkeleton() {
+  const { t } = useLanguage();
   return (
     <div
       aria-busy="true"
-      aria-label="Loading wholesale vegetable catalogue"
+      aria-label={t("Loading wholesale vegetable catalogue")}
       className="space-y-4"
     >
       <div className="h-12 animate-pulse rounded-lg border border-[#DDE6DF] bg-white dark:border-[#28382E] dark:bg-[#16201A]" />
@@ -61,6 +63,7 @@ export function ProductCatalogue({
   const [selectedCategory, setSelectedCategory] = useState("All Vegetables");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("display-order");
+  const { t } = useLanguage();
   const {
     totals,
     storeSettings,
@@ -118,14 +121,13 @@ export function ProductCatalogue({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#16834A] dark:text-[#34C776]">
-              Wholesale Vegetable Catalogue
+              {t("Wholesale Vegetable Catalogue")}
             </span>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#202B24] sm:text-3xl dark:text-[#ECF2EE]">
-              Order Fresh Produce in Bulk
+              {t("Order Fresh Produce in Bulk")}
             </h2>
             <p className="mt-1.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Select quantities in kilograms and add items to your wholesale cart (
-              {storeSettings.minimumOrderQuantityKg} KG minimum total order).
+              {t("Select quantities in kilograms and add items to your wholesale cart ({{kg}} KG minimum total order).", { kg: storeSettings.minimumOrderQuantityKg })}
             </p>
           </div>
 
@@ -146,7 +148,7 @@ export function ProductCatalogue({
                 href="/cart"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#16834A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
               >
-                Review Cart
+                {t("Review Cart")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -163,8 +165,7 @@ export function ProductCatalogue({
               aria-hidden="true"
             />
             <span>
-              Wholesale ordering is currently paused by the store administrator. You
-              can review live rates below or contact our wholesale desk.
+              {t("Wholesale ordering is currently paused by the store administrator. You can review live rates below or contact our wholesale desk.")}
             </span>
           </div>
         ) : null}
@@ -178,7 +179,7 @@ export function ProductCatalogue({
               className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
               aria-hidden="true"
             />
-            <span>{settingsError}</span>
+            <span>{t(settingsError)}</span>
           </div>
         ) : null}
 
@@ -201,10 +202,10 @@ export function ProductCatalogue({
             />
             <div>
               <h3 className="text-base font-semibold">
-                Catalogue data is temporarily unavailable
+                {t("Catalogue data is temporarily unavailable")}
               </h3>
               <p className="mt-1 text-sm text-red-900 dark:text-red-300">
-                {datasetResult.error}
+                {t(datasetResult.error)}
               </p>
             </div>
           </div>
@@ -215,11 +216,10 @@ export function ProductCatalogue({
               aria-hidden="true"
             />
             <h3 className="mt-3 text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-              No vegetable price entries published yet
+              {t("No vegetable price entries published yet")}
             </h3>
             <p className="mt-1 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
-              Wholesale products and rates can be added and published anytime from
-              the iFresh Admin Dashboard.
+              {t("Wholesale products and rates can be added and published anytime from the iFresh Admin Dashboard.")}
             </p>
           </div>
         ) : (
@@ -255,7 +255,7 @@ export function ProductCatalogue({
                       onChange={(e) => setOnlyAvailable(e.target.checked)}
                       className="h-4 w-4 rounded border-[#DDE6DF] accent-[#16834A]"
                     />
-                    <span>Available only</span>
+                    <span>{t("Available only")}</span>
                   </label>
 
                   {hasActiveFilters ? (
@@ -265,7 +265,7 @@ export function ProductCatalogue({
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#DDE6DF] bg-white px-3.5 text-sm font-medium text-[#105C37] transition-colors hover:bg-[#EAF6EE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#6EE7A0] dark:hover:bg-[#1D2A22]"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                      Clear filters
+                      {t("Clear filters")}
                     </button>
                   ) : null}
                 </div>
@@ -273,7 +273,7 @@ export function ProductCatalogue({
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF2EE] pt-3 text-xs text-[#68736B] dark:border-[#243229] dark:text-[#A1B0A6]">
                 <span aria-live="polite">
-                  Showing{" "}
+                  {t("Showing")}{" "}
                   <strong className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
                     {filteredProducts.length}
                   </strong>{" "}
@@ -281,12 +281,12 @@ export function ProductCatalogue({
                   <strong className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
                     {datasetResult.data.totalProducts}
                   </strong>{" "}
-                  vegetables
+                  {t("vegetables")}
                   {selectedCategory !== "All Vegetables"
                     ? ` in ${selectedCategory}`
                     : ""}
                 </span>
-                <span>Wholesale unit rates in INR (&#8377;)</span>
+                <span>{t("Wholesale unit rates in INR (₹)")}</span>
               </div>
             </div>
 
@@ -297,11 +297,10 @@ export function ProductCatalogue({
                   aria-hidden="true"
                 />
                 <h3 className="mt-3 text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  No matching vegetables found
+                  {t("No matching vegetables found")}
                 </h3>
                 <p className="mt-1 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
-                  Try adjusting your search term or category filter to view available
-                  wholesale vegetables.
+                  {t("Try adjusting your search term or category filter to view available wholesale vegetables.")}
                 </p>
                 <button
                   type="button"
@@ -309,7 +308,7 @@ export function ProductCatalogue({
                   className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#16834A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Clear all filters
+                  {t("Clear all filters")}
                 </button>
               </div>
             ) : (

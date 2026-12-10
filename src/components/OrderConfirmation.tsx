@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, CreditCard, MapPin, Printer } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { formatINR, formatISTTimestamp, formatPriceWithUnit } from "@/src/lib/prices";
+import { useLanguage } from "@/src/context/LanguageContext";
 import type { ConfirmedOrderResponse } from "@/src/types/order";
 
 interface OrderConfirmationProps {
@@ -15,6 +16,7 @@ export function OrderConfirmation({
   order,
   onStartNewOrder,
 }: OrderConfirmationProps) {
+  const { t } = useLanguage();
   const invoiceNumber = order.invoice_number || order.order_id;
   const deliveryStatus = order.delivery_status || order.status;
   const paymentMethod = order.payment?.method ?? "COD";
@@ -31,26 +33,25 @@ export function OrderConfirmation({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-block rounded bg-[#EAF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#105C37] dark:bg-[#1B3325] dark:text-[#6EE7A0]">
-                  {deliveryStatus}
+                  {t(deliveryStatus)}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded bg-[#F8FAF8] px-2.5 py-0.5 text-xs font-semibold text-[#202B24] ring-1 ring-[#DDE6DF] dark:bg-[#0F1612] dark:text-[#ECF2EE] dark:ring-[#28382E]">
                   <CreditCard className="h-3 w-3 text-[#16834A]" aria-hidden="true" />
-                  {paymentMethod === "RAZORPAY" ? "Razorpay Online" : "Cash on Delivery"} &middot; {paymentStatus}
+                  {t(paymentMethod === "RAZORPAY" ? "Razorpay Online" : "Cash on Delivery")} &middot; {t(paymentStatus)}
                 </span>
               </div>
               <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#202B24] dark:text-[#ECF2EE]">
-                Wholesale Order Confirmed
+                {t("Wholesale Order Confirmed")}
               </h1>
               <p className="mt-1 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-                Thank you, {order.customer.name}. Keep your invoice number below to
-                track delivery progress anytime.
+                {t("Thank you, {{name}}. Keep your invoice number below to track delivery progress anytime.", { name: order.customer.name })}
               </p>
             </div>
           </div>
 
           <div className="rounded-md border border-[#CBE3D3] bg-[#F8FAF8] px-4 py-3 text-left sm:text-right dark:border-[#28513A] dark:bg-[#0F1612]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-              Invoice Number
+              {t("Invoice Number")}
             </p>
             <p className="mt-0.5 font-mono text-lg font-bold text-[#105C37] dark:text-[#34C776]">
               {invoiceNumber}
@@ -64,36 +65,36 @@ export function OrderConfirmation({
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-4 text-sm dark:border-[#28382E] dark:bg-[#131C16]">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-              Business &amp; Payment Details
+              {t("Business & Payment Details")}
             </h2>
             <dl className="mt-3 space-y-1.5 text-sm">
               <div>
-                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">Business: </dt>
+                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">{t("Business:")} </dt>
                 <dd className="inline font-semibold text-[#202B24] dark:text-[#ECF2EE]">
                   {order.customer.business_name}
                 </dd>
               </div>
               <div>
-                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">Contact: </dt>
+                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">{t("Contact:")} </dt>
                 <dd className="inline font-medium text-[#202B24] dark:text-[#ECF2EE]">
                   {order.customer.name}
                 </dd>
               </div>
               <div>
-                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">Phone: </dt>
+                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">{t("Phone:")} </dt>
                 <dd className="inline font-mono text-[#202B24] dark:text-[#ECF2EE]">
                   {order.customer.phone}
                 </dd>
               </div>
               <div>
-                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">Email: </dt>
+                <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">{t("Email:")} </dt>
                 <dd className="inline font-mono text-xs text-[#202B24] dark:text-[#ECF2EE]">
                   {order.customer.email}
                 </dd>
               </div>
               {order.customer.gst_number ? (
                 <div>
-                  <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">GSTIN: </dt>
+                  <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">{t("GSTIN:")} </dt>
                   <dd className="inline font-mono text-xs text-[#202B24] dark:text-[#ECF2EE]">
                     {order.customer.gst_number}
                   </dd>
@@ -102,7 +103,7 @@ export function OrderConfirmation({
               {order.payment?.razorpay_payment_id ? (
                 <div>
                   <dt className="inline text-[#68736B] dark:text-[#A1B0A6]">
-                    Payment Ref:{" "}
+                    {t("Payment Ref:")}{" "}
                   </dt>
                   <dd className="inline font-mono text-xs text-[#105C37] dark:text-[#6EE7A0]">
                     {order.payment.razorpay_payment_id}
@@ -114,7 +115,7 @@ export function OrderConfirmation({
 
           <div className="rounded-md border border-[#DDE6DF] bg-[#F8FAF8] p-4 text-sm dark:border-[#28382E] dark:bg-[#131C16]">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-              Delivery Details
+              {t("Delivery Details")}
             </h2>
             <p className="mt-3 text-sm text-[#202B24] dark:text-[#ECF2EE]">
               {order.customer.address}
@@ -125,7 +126,7 @@ export function OrderConfirmation({
             </p>
             {order.customer.preferred_delivery_date ? (
               <p className="mt-2 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                Preferred delivery date:{" "}
+                {t("Preferred delivery date:")}{" "}
                 <strong className="text-[#202B24] dark:text-[#ECF2EE]">
                   {order.customer.preferred_delivery_date}
                 </strong>
@@ -133,7 +134,7 @@ export function OrderConfirmation({
             ) : null}
             {order.customer.additional_instructions ? (
               <p className="mt-2 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-                Instructions: {order.customer.additional_instructions}
+                {t("Instructions:")} {order.customer.additional_instructions}
               </p>
             ) : null}
           </div>
@@ -144,16 +145,16 @@ export function OrderConfirmation({
             <thead className="bg-[#F8FAF8] dark:bg-[#1D2A22]">
               <tr>
                 <th className="px-4 py-3 font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  Vegetable
+                  {t("Vegetable")}
                 </th>
                 <th className="px-4 py-3 text-right font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  Quantity
+                  {t("Quantity")}
                 </th>
                 <th className="px-4 py-3 text-right font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  Rate
+                  {t("Rate")}
                 </th>
                 <th className="px-4 py-3 text-right font-semibold text-[#202B24] dark:text-[#ECF2EE]">
-                  Line Total
+                  {t("Line Total")}
                 </th>
               </tr>
             </thead>
@@ -161,7 +162,7 @@ export function OrderConfirmation({
               {order.items.map((item) => (
                 <tr key={item.product_id}>
                   <td className="px-4 py-3 font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                    {item.product_name}
+                    {t(item.product_name)}
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums text-[#202B24] dark:text-[#ECF2EE]">
                     {item.quantity} {item.unit.toUpperCase()}
@@ -178,9 +179,9 @@ export function OrderConfirmation({
             <tfoot className="bg-[#F8FAF8] font-semibold dark:bg-[#1D2A22]">
               <tr>
                 <td className="px-4 py-3 text-[#202B24] dark:text-[#ECF2EE]">
-                  Total ({order.total_quantity_kg} KG
+                  {t("Total")} ({order.total_quantity_kg} KG
                   {order.total_other_units > 0
-                    ? ` + ${order.total_other_units} units`
+                    ? ` + ${order.total_other_units} ${t("units")}`
                     : ""}
                   )
                 </td>
@@ -188,7 +189,7 @@ export function OrderConfirmation({
                   colSpan={3}
                   className="px-4 py-3 text-right text-base font-bold text-[#105C37] tabular-nums dark:text-[#34C776]"
                 >
-                  Total Amount: {formatINR(order.estimated_total)}
+                  {t("Total Amount:")} {formatINR(order.estimated_total)}
                 </td>
               </tr>
             </tfoot>
@@ -196,7 +197,7 @@ export function OrderConfirmation({
         </div>
 
         <p className="mt-4 rounded-md border border-[#CBE3D3] bg-[#EAF6EE]/60 px-4 py-3 text-xs leading-relaxed text-[#105C37] dark:border-[#28513A] dark:bg-[#1B3325]/60 dark:text-[#A7F3C4]">
-          {ORDER_CONFIG.disclaimerText}
+          {t(ORDER_CONFIG.disclaimerText)}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -207,7 +208,7 @@ export function OrderConfirmation({
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#CBD8CF] bg-white px-4 py-2 text-sm font-semibold text-[#202B24] transition-colors hover:bg-[#EAF6EE] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              Print Invoice
+              {t("Print Invoice")}
             </button>
 
             <Link
@@ -215,7 +216,7 @@ export function OrderConfirmation({
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#16834A]/40 bg-[#EAF6EE] px-4 py-2 text-sm font-semibold text-[#105C37] transition-colors hover:bg-[#D9EFE1] dark:border-[#28513A] dark:bg-[#1B3325] dark:text-[#6EE7A0]"
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
-              Track Delivery Status
+              {t("Track Delivery Status")}
             </Link>
           </div>
 
@@ -224,7 +225,7 @@ export function OrderConfirmation({
             onClick={onStartNewOrder}
             className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#16834A] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#105C37]"
           >
-            Back to Vegetable Catalogue
+            {t("Back to Vegetable Catalogue")}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

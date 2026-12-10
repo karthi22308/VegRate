@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { StorefrontShell } from "@/src/components/StorefrontShell";
+import { SkipToContent } from "@/src/components/SkipToContent";
 import { SITE_CONFIG } from "@/src/config/site";
 import { CartProvider } from "@/src/context/CartContext";
 import { LanguageProvider } from "@/src/context/LanguageContext";
@@ -98,12 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           initialSettingsError={initialSettingsError}
         >
           <LanguageProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#16834A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-md"
-          >
-            Skip to main content
-          </a>
+          <SkipToContent />
           <StorefrontShell>{children}</StorefrontShell>
           </LanguageProvider>
         </CartProvider>

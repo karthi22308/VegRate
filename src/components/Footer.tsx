@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ORDER_CONFIG } from "@/src/config/order";
 import { SITE_CONFIG } from "@/src/config/site";
 import { useCart } from "@/src/context/CartContext";
 import { BrandLogo } from "./BrandLogo";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 export function Footer() {
   const { storeSettings } = useCart();
+  const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -17,17 +18,16 @@ export function Footer() {
           <div className="md:col-span-5">
             <BrandLogo href="/" size="footer" />
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
-              {SITE_CONFIG.description}
+              {t(SITE_CONFIG.description)}
             </p>
             <p className="mt-3 text-xs font-medium text-[#105C37] dark:text-[#6EE7A0]">
-              Minimum wholesale order: {storeSettings.minimumOrderQuantityKg}{" "}
-              {ORDER_CONFIG.weightUnit}. Live rates and order tracking available online.
+              {t("Minimum wholesale order: {{kg}} KG. Live rates and order tracking available online.", { kg: storeSettings.minimumOrderQuantityKg })}
             </p>
           </div>
 
           <div className="md:col-span-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202B24] dark:text-[#ECF2EE]">
-              Ordering Portal
+              {t("Ordering Portal")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
@@ -35,7 +35,7 @@ export function Footer() {
                   href="/"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Home
+                  {t("Home")}
                 </Link>
               </li>
               <li>
@@ -43,7 +43,7 @@ export function Footer() {
                   href="/#vegetables"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Vegetables
+                  {t("Vegetables")}
                 </Link>
               </li>
               <li>
@@ -51,7 +51,7 @@ export function Footer() {
                   href="/cart"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Shopping Cart
+                  {t("Shopping Cart")}
                 </Link>
               </li>
               <li>
@@ -59,7 +59,7 @@ export function Footer() {
                   href="/checkout"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Wholesale Checkout
+                  {t("Wholesale Checkout")}
                 </Link>
               </li>
               <li>
@@ -67,7 +67,7 @@ export function Footer() {
                   href="/track-order"
                   className="text-[#68736B] transition-colors hover:text-[#16834A] dark:text-[#A1B0A6] dark:hover:text-[#34C776]"
                 >
-                  Track Order
+                  {t("Track Order")}
                 </Link>
               </li>
             </ul>
@@ -75,18 +75,18 @@ export function Footer() {
 
           <div className="md:col-span-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202B24] dark:text-[#ECF2EE]">
-              Business Contact
+              {t("Business Contact")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-[#68736B] dark:text-[#A1B0A6]">
               <li>
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                  Region:{" "}
+                  {t("Region:")}{" "}
                 </span>
-                {SITE_CONFIG.contact.coverageLabel}
+                {t(SITE_CONFIG.contact.coverageLabel)}
               </li>
               <li className="break-all">
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                  Email:{" "}
+                  {t("Email:")}{" "}
                 </span>
                 <a className="font-mono text-xs underline" href={`mailto:${storeSettings.businessProfile.email}`}>
                   {storeSettings.businessProfile.email}
@@ -94,7 +94,7 @@ export function Footer() {
               </li>
               <li>
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                  Phone:{" "}
+                  {t("Phone:")}{" "}
                 </span>
                 <a className="font-mono text-xs underline" href={`tel:+91${storeSettings.businessProfile.phone}`}>
                   {storeSettings.businessProfile.phone}
@@ -103,9 +103,9 @@ export function Footer() {
               {SITE_CONFIG.contact.address ? (
                 <li className="text-xs">
                   <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                    Address:{" "}
+                    {t("Address:")}{" "}
                   </span>
-                  {SITE_CONFIG.contact.address}
+                  {t(SITE_CONFIG.contact.address)}
                 </li>
               ) : null}
             </ul>
@@ -113,25 +113,25 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#DDE6DF] pt-6 text-xs text-[#68736B] sm:flex-row sm:items-center dark:border-[#28382E] dark:text-[#A1B0A6]">
-          <p>&copy; {currentYear} iFresh Wholesale Supply. All rights reserved.</p>
+          <p>{t("© {{year}} iFresh Wholesale Supply. All rights reserved.", { year: currentYear })}</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/privacy-policy"
               className="transition-colors hover:text-[#16834A] dark:hover:text-[#34C776]"
             >
-              Privacy Policy
+              {t("Privacy Policy")}
             </Link>
             <Link
               href="/terms"
               className="transition-colors hover:text-[#16834A] dark:hover:text-[#34C776]"
             >
-              Terms and Conditions
+              {t("Terms and Conditions")}
             </Link>
             <Link
               href="/admin"
               className="text-[#68736B]/80 transition-colors hover:text-[#16834A] dark:text-[#A1B0A6]/80 dark:hover:text-[#34C776]"
             >
-              Admin Login
+              {t("Admin Login")}
             </Link>
           </div>
         </div>

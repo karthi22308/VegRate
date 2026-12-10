@@ -3,6 +3,7 @@
 import { formatINR, formatPriceWithUnit } from "@/src/lib/prices";
 import type { CartItem, CartTotals } from "@/src/types/order";
 import { MinimumOrderIndicator } from "./MinimumOrderIndicator";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 interface OrderSummaryProps {
   items: CartItem[];
@@ -15,10 +16,11 @@ export function OrderSummary({
   totals,
   title = "Wholesale Order Summary",
 }: OrderSummaryProps) {
+  const { language, t } = useLanguage();
   return (
     <div className="rounded-lg border border-[#DDE6DF] bg-white p-5 shadow-2xs dark:border-[#28382E] dark:bg-[#16201A]">
       <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
-        {title}
+        {t(title)}
       </h2>
 
       <div className="mt-3">
@@ -34,9 +36,14 @@ export function OrderSummary({
             >
               <div className="min-w-0">
                 <p className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                  {item.name}
+                  {language === "ta"
+                    ? item.tamilName ?? t(item.name)
+                    : item.name}
                 </p>
-                {item.tamilName ? <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
+                {language === "ta" &&
+                (item.tamilName ?? t(item.name)) !== item.name ? (
+                  <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.name}</p>
+                ) : null}
                 <p className="text-xs text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
                   {item.quantity} {item.unit.toUpperCase()} &times;{" "}
                   {formatPriceWithUnit(item.unitPrice, item.unit)}
@@ -52,27 +59,27 @@ export function OrderSummary({
 
       <div className="mt-4 space-y-2 border-t border-[#DDE6DF] pt-4 text-sm dark:border-[#28382E]">
         <div className="flex justify-between text-[#68736B] dark:text-[#A1B0A6]">
-          <span>Distinct items</span>
+          <span>{t("Distinct items")}</span>
           <span className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
             {totals.distinctItems}
           </span>
         </div>
         <div className="flex justify-between text-[#68736B] dark:text-[#A1B0A6]">
-          <span>Total order weight (KG items)</span>
+          <span>{t("Total order weight (KG items)")}</span>
           <span className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
             {totals.totalWeightKg} KG
           </span>
         </div>
         {totals.totalNonKgUnits > 0 ? (
           <div className="flex justify-between text-[#68736B] dark:text-[#A1B0A6]">
-            <span>Bunch / piece items</span>
+            <span>{t("Bunch / piece items")}</span>
             <span className="font-semibold text-[#202B24] tabular-nums dark:text-[#ECF2EE]">
-              {totals.totalNonKgUnits} units
+              {totals.totalNonKgUnits} {t("units")}
             </span>
           </div>
         ) : null}
         <div className="flex justify-between border-t border-[#DDE6DF] pt-3 text-base font-bold text-[#202B24] dark:border-[#28382E] dark:text-[#ECF2EE]">
-          <span>Estimated Order Value</span>
+          <span>{t("Estimated Order Value")}</span>
           <span className="text-[#105C37] tabular-nums dark:text-[#34C776]">
             {formatINR(totals.estimatedTotal)}
           </span>
