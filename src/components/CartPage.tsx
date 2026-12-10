@@ -119,6 +119,7 @@ export function CartPage() {
                             <h2 className="text-base font-semibold text-[#202B24] dark:text-[#ECF2EE]">
                               {item.name}
                             </h2>
+                            {item.tamilName ? <p className="text-sm text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
                             <p className="text-sm text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
                               {formatPriceWithUnit(item.unitPrice, item.unit)}
                               {!isKgUnit(item.unit)

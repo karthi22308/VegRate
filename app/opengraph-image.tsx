@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
 
-export const alt = "VegRate – Tamil Nadu Wholesale Vegetable Ordering";
+export const alt = "iFresh – Tamil Nadu Wholesale Vegetable Ordering";
 export const size = {
   width: 1200,
   height: 630,

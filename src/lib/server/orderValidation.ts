@@ -6,6 +6,7 @@ import type {
   StoreSettings,
 } from "../../types/v2";
 import { getISTTodayDateString } from "./time";
+import { calculatePayment } from "../payment";
 
 export class OrderValidationError extends Error {
   statusCode: number;
@@ -43,6 +44,10 @@ export function normalizeIndianPhone(raw: unknown): string | null {
 export interface ValidatedOrderDraft {
   idempotency_key: string;
   payment_method: PaymentMethod;
+  payment_choice: "ADVANCE" | "FULL";
+  advance_percentage: number;
+  minimum_advance_amount: number;
+  amount_to_pay: number;
   customer: OrderCustomerDetails;
   items: OrderLineItem[];
   total_quantity_kg: number;
@@ -63,7 +68,7 @@ export function validateAndBuildOrderDraft(
 ): ValidatedOrderDraft {
   if (!settings.storeOpen) {
     throw new OrderValidationError(
-      "Wholesale ordering is temporarily paused by the VegRate administrator. Please contact our wholesale desk.",
+      "Wholesale ordering is temporarily paused by the iFresh administrator. Please contact our wholesale desk.",
       503
     );
   }
@@ -104,6 +109,16 @@ export function validateAndBuildOrderDraft(
       "Online payment via Razorpay is currently disabled by the store administrator.",
       400
     );
+  }
+
+  const advancePercentage =
+    settings.paymentSettings?.minimumAdvancePercentage ?? 0;
+  if (advancePercentage > 0) {
+    if (rawPaymentMethod === "COD") {
+      throw new OrderValidationError(
+        "Cash on Delivery is unavailable because an advance payment is required."
+      );
+    }
   }
 
   const rawIdempotency =
@@ -283,9 +298,39 @@ export function validateAndBuildOrderDraft(
     );
   }
 
+  const rawPaymentChoice =
+    typeof body.payment_choice === "string"
+      ? body.payment_choice.trim().toUpperCase()
+      : "FULL";
+  const paymentChoice: "ADVANCE" | "FULL" =
+    rawPaymentChoice === "ADVANCE" ? "ADVANCE" : "FULL";
+  if (
+    advancePercentage > 0 &&
+    paymentChoice === "ADVANCE"
+  ) {
+    // Server recalculation below prevents browser-trusted payment amounts.
+  }
+  const paymentCalculation = calculatePayment(
+    estimatedTotal,
+    advancePercentage,
+    paymentChoice
+  );
+  if (advancePercentage > 0 && rawPaymentMethod !== "RAZORPAY") {
+    throw new OrderValidationError(
+      "Razorpay is required when an advance payment is mandatory."
+    );
+  }
+  if (advancePercentage === 100 && paymentChoice === "ADVANCE") {
+    // Advance equals full payment for a 100% requirement.
+  }
+
   return {
     idempotency_key: rawIdempotency,
     payment_method: rawPaymentMethod,
+    payment_choice: paymentChoice,
+    advance_percentage: advancePercentage,
+    minimum_advance_amount: paymentCalculation.minimumAdvanceAmount,
+    amount_to_pay: paymentCalculation.amountToPay,
     customer: {
       name,
       business_name: businessName,

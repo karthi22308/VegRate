@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     return jsonNoStore({ received: true, matched: false }, 200);
   }
 
-  const expectedPaise = Math.round(existingOrder.estimated_total * 100);
+  const expectedPaise = Math.round(existingOrder.payment.amount * 100);
 
   let targetStatus: PaymentStatus | null = null;
   let failureReason: string | null = null;
@@ -133,7 +133,10 @@ export async function POST(request: NextRequest) {
       });
       return jsonNoStore({ received: true, ignored: "amount_mismatch" }, 200);
     }
-    targetStatus = "Paid";
+    targetStatus =
+      existingOrder.payment.amount >= existingOrder.estimated_total
+        ? "Paid – Full Amount"
+        : "Partially Paid – Advance Received";
   } else if (eventName === "payment.failed") {
     targetStatus = "Failed";
     failureReason =

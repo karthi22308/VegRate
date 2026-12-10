@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { StorefrontShell } from "@/src/components/StorefrontShell";
 import { SITE_CONFIG } from "@/src/config/site";
 import { CartProvider } from "@/src/context/CartContext";
+import { LanguageProvider } from "@/src/context/LanguageContext";
 import { getStoreSettings } from "@/src/lib/server/settingsStore";
 import type { StoreSettings } from "@/src/types/v2";
 import "./globals.css";
@@ -21,13 +22,17 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
+  icons: {
+    icon: "/images/ifresh-wordmark.jpeg",
+    apple: "/images/ifresh-wordmark.jpeg",
+  },
   title: {
-    default: "VegRate – Wholesale Vegetable Ordering Portal | Tamil Nadu",
-    template: "%s | VegRate",
+    default: "iFresh – Wholesale Vegetable Ordering Portal | Tamil Nadu",
+    template: "%s | iFresh",
   },
   description: SITE_CONFIG.description,
   keywords: [
-    "VegRate",
+    "iFresh",
     "Tamil Nadu wholesale vegetable supplier",
     "bulk vegetable order Tamil Nadu",
     "hotel wholesale vegetable rates",
@@ -39,12 +44,12 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "/",
     siteName: SITE_CONFIG.name,
-    title: "VegRate – Fresh Vegetables. Wholesale Prices. Reliable Supply.",
+    title: "iFresh – Fresh Vegetables. Wholesale Prices. Reliable Supply.",
     description: SITE_CONFIG.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "VegRate – Tamil Nadu Wholesale Vegetable Ordering",
+    title: "iFresh – Tamil Nadu Wholesale Vegetable Ordering",
     description: SITE_CONFIG.description,
   },
   robots: {
@@ -92,6 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           initialSettings={initialSettings}
           initialSettingsError={initialSettingsError}
         >
+          <LanguageProvider>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#16834A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-md"
@@ -99,6 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             Skip to main content
           </a>
           <StorefrontShell>{children}</StorefrontShell>
+          </LanguageProvider>
         </CartProvider>
       </body>
     </html>

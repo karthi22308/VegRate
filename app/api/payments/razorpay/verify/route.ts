@@ -1,6 +1,9 @@
 import type { NextRequest } from "next/server";
 import { jsonNoStore } from "@/src/lib/server/http";
-import { getOrderByInvoiceNumber } from "@/src/lib/server/orderStore";
+import {
+  getOrderByInvoiceNumber,
+  mutateOrderByInvoiceNumber,
+} from "@/src/lib/server/orderStore";
 import {
   applyOrderPaymentUpdate,
   fetchRazorpayRemotePayment,
@@ -110,7 +113,7 @@ export async function POST(request: NextRequest) {
       razorpay_payment_id.trim()
     );
 
-    const expectedPaise = Math.round(existingOrder.estimated_total * 100);
+    const expectedPaise = Math.round(existingOrder.payment.amount * 100);
     if (
       remotePayment.order_id !== razorpay_order_id.trim() ||
       remotePayment.currency !== "INR" ||
@@ -131,17 +134,38 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { order } = await applyOrderPaymentUpdate(
+    const isFullPayment =
+      existingOrder.payment.amount >= existingOrder.estimated_total;
+    const targetStatus = isFullPayment
+      ? "Paid – Full Amount"
+      : "Partially Paid – Advance Received";
+    const { order: updatedOrder } = await applyOrderPaymentUpdate(
       existingOrder.invoice_number,
       {
         eventId: `verify:${razorpay_payment_id.trim()}`,
         eventType: "checkout.verified",
-        targetStatus: "Paid",
+        targetStatus,
         razorpayOrderId: razorpay_order_id.trim(),
         razorpayPaymentId: razorpay_payment_id.trim(),
         signatureVerified: true,
         note: "Checkout signature and Razorpay payment capture verified on server.",
       }
+    );
+    const amountPaid = existingOrder.payment.amount;
+    const remainingBalance = isFullPayment
+      ? 0
+      : Math.round((existingOrder.estimated_total - amountPaid) * 100) / 100;
+    const order = await mutateOrderByInvoiceNumber(
+      existingOrder.invoice_number,
+      (current) => ({
+        ...current,
+        payment: {
+          ...current.payment,
+          amountPaid,
+          remainingBalance,
+          paid_at: current.payment.paid_at || updatedOrder.updated_at,
+        },
+      })
     );
 
     return jsonNoStore(

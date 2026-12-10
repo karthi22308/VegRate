@@ -219,7 +219,7 @@ export function ProductCatalogue({
             </h3>
             <p className="mt-1 max-w-md text-sm text-[#68736B] dark:text-[#A1B0A6]">
               Wholesale products and rates can be added and published anytime from
-              the VegRate Admin Dashboard.
+              the iFresh Admin Dashboard.
             </p>
           </div>
         ) : (

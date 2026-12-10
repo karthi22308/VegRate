@@ -15,7 +15,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
-            <BrandLogo href="/" showSubtext />
+            <BrandLogo href="/" size="footer" />
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#68736B] dark:text-[#A1B0A6]">
               {SITE_CONFIG.description}
             </p>
@@ -88,17 +88,17 @@ export function Footer() {
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
                   Email:{" "}
                 </span>
-                <span className="font-mono text-xs">
-                  {SITE_CONFIG.contact.emailPlaceholder}
-                </span>
+                <a className="font-mono text-xs underline" href={`mailto:${storeSettings.businessProfile.email}`}>
+                  {storeSettings.businessProfile.email}
+                </a>
               </li>
               <li>
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
                   Phone:{" "}
                 </span>
-                <span className="font-mono text-xs">
-                  {SITE_CONFIG.contact.phonePlaceholder}
-                </span>
+                <a className="font-mono text-xs underline" href={`tel:+91${storeSettings.businessProfile.phone}`}>
+                  {storeSettings.businessProfile.phone}
+                </a>
               </li>
               <li className="text-xs">
                 <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
@@ -111,7 +111,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#DDE6DF] pt-6 text-xs text-[#68736B] sm:flex-row sm:items-center dark:border-[#28382E] dark:text-[#A1B0A6]">
-          <p>&copy; {currentYear} VegRate Wholesale Supply. All rights reserved.</p>
+          <p>&copy; {currentYear} iFresh Wholesale Supply. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/privacy-policy"

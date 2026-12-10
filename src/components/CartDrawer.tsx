@@ -129,6 +129,7 @@ export function CartDrawer() {
                             <p className="text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
                               {item.name}
                             </p>
+                            {item.tamilName ? <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
                             <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">
                               {formatPriceWithUnit(item.unitPrice, item.unit)}
                             </p>

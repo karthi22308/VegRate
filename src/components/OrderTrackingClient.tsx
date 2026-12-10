@@ -85,7 +85,7 @@ export function OrderTrackingClient({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to VegRate Storefront
+          Back to iFresh Storefront
         </Link>
 
         <div className="mt-3">
@@ -96,7 +96,7 @@ export function OrderTrackingClient({
             Track Your Wholesale Order
           </h1>
           <p className="mt-1.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
-            Enter both your VegRate invoice number and registered 10-digit mobile
+            Enter both your iFresh invoice number and registered 10-digit mobile
             number to view live delivery and payment status.
           </p>
         </div>

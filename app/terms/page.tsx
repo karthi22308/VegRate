@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Terms and Conditions",
   description:
-    "Terms and conditions for submitting wholesale vegetable orders and online payments through VegRate.",
+    "Terms and conditions for submitting wholesale vegetable orders and online payments through iFresh.",
 };
 
 export default function TermsPage() {
@@ -17,7 +17,7 @@ export default function TermsPage() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776] dark:hover:text-[#6EE7A0]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to VegRate
+          Back to iFresh
         </Link>
 
         <article className="mt-6 rounded-lg border border-[#DDE6DF] bg-white p-6 shadow-2xs sm:p-10 dark:border-[#28382E] dark:bg-[#16201A]">
@@ -34,7 +34,7 @@ export default function TermsPage() {
                 1. Wholesale Orders
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
-                Orders placed through VegRate are validated against live published
+                Orders placed through iFresh are validated against live published
                 catalogue rates and assigned a unique invoice number. Our wholesale
                 desk confirms stock availability, preparation, and dispatch progress
                 on your invoice tracking timeline.
@@ -47,7 +47,7 @@ export default function TermsPage() {
               </h2>
               <p className="mt-1.5 text-[#68736B] dark:text-[#A1B0A6]">
                 Wholesale orders must meet the active minimum combined weight (in KG)
-                configured by VegRate across kilogram-priced vegetables per order.
+                configured by iFresh across kilogram-priced vegetables per order.
               </p>
             </section>
 

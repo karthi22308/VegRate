@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, ShoppingCart } from "lucide-react";
 import { ORDER_CONFIG } from "@/src/config/order";
 import { useCart } from "@/src/context/CartContext";
+import { useLanguage } from "@/src/context/LanguageContext";
 import { isKgUnit } from "@/src/lib/cart";
 import {
   formatINR,
@@ -21,6 +22,7 @@ interface ProductCardProps {
 
 export function ProductCard({ item }: ProductCardProps) {
   const { addItem, getItemQuantity, storeSettings } = useCart();
+  const { language } = useLanguage();
   const [quantity, setQuantity] = useState<number>(
     ORDER_CONFIG.initialSelectorQuantity
   );
@@ -83,8 +85,13 @@ export function ProductCard({ item }: ProductCardProps) {
 
         <div className="p-4">
           <h3 className="text-base font-semibold leading-snug text-[#202B24] dark:text-[#ECF2EE]">
-            {item.name}
+            {language === "ta" && item.tamilName ? item.tamilName : item.name}
           </h3>
+          {item.tamilName ? (
+            <p className="mt-0.5 text-sm text-[#68736B] dark:text-[#A1B0A6]">
+              {language === "ta" ? item.name : item.tamilName}
+            </p>
+          ) : null}
 
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <div>

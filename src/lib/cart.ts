@@ -75,6 +75,7 @@ export function reconcileCartWithCatalog(
     reconciled.push({
       productId: authoritative.id,
       name: authoritative.name,
+      tamilName: authoritative.tamilName,
       category: authoritative.category,
       unit: authoritative.unit,
       unitPrice: authoritative.price,
@@ -105,6 +106,8 @@ export function parseStoredCart(raw: string | null): CartItem[] {
         valid.push({
           productId: obj.productId,
           name: typeof obj.name === "string" ? obj.name : obj.productId,
+          tamilName:
+            typeof obj.tamilName === "string" ? obj.tamilName : null,
           category:
             typeof obj.category === "string" ? obj.category : "Daily Vegetables",
           unit: typeof obj.unit === "string" ? obj.unit : "kg",

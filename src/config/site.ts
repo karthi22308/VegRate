@@ -8,7 +8,7 @@ export interface SiteContactConfig {
 }
 
 export const SITE_CONFIG = {
-  name: "VegRate",
+  name: "iFresh",
   tagline: "Tamil Nadu B2B Wholesale Vegetable Ordering",
   description:
     "Your wholesale vegetable partner for hotels, restaurants and commercial kitchens across Tamil Nadu.",

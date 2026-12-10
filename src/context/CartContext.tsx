@@ -54,6 +54,16 @@ const DEFAULT_SETTINGS: StoreSettings = {
   currency: "INR",
   allowCashOnDelivery: true,
   allowRazorpay: true,
+  businessProfile: {
+    businessName: "iFresh",
+    email: "ifreshroots@gmail.com",
+    phone: "9380754575",
+  },
+  paymentSettings: {
+    minimumAdvancePercentage: 0,
+    allowCashOnDelivery: true,
+    allowRazorpay: true,
+  },
   storeOpen: true,
   updatedAt: "",
 };
@@ -323,6 +333,7 @@ export function CartProvider({
                 ? {
                     ...item,
                     name: product.name,
+                    tamilName: product.tamilName,
                     category: product.category,
                     unit: product.unit,
                     unitPrice: product.price,
@@ -337,6 +348,7 @@ export function CartProvider({
               {
                 productId: product.id,
                 name: product.name,
+                tamilName: product.tamilName,
                 category: product.category,
                 unit: product.unit,
                 unitPrice: product.price,

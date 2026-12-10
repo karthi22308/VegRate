@@ -36,6 +36,7 @@ export function OrderSummary({
                 <p className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
                   {item.name}
                 </p>
+                {item.tamilName ? <p className="text-xs text-[#68736B] dark:text-[#A1B0A6]">{item.tamilName}</p> : null}
                 <p className="text-xs text-[#68736B] tabular-nums dark:text-[#A1B0A6]">
                   {item.quantity} {item.unit.toUpperCase()} &times;{" "}
                   {formatPriceWithUnit(item.unitPrice, item.unit)}

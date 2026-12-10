@@ -107,7 +107,7 @@ export function LastUpdated({
           />
           <div>
             <span className="font-semibold">Initial Seed Catalogue Active:</span>{" "}
-            Update wholesale prices, availability, and product images from the VegRate
+            Update wholesale prices, availability, and product images from iFresh
             Admin Dashboard to publish live rates.
           </div>
         </div>

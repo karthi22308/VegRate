@@ -156,6 +156,22 @@ function normalizeStoredOrder(
         typeof rawPayment?.amount === "number"
           ? rawPayment.amount
           : estimatedTotal,
+      amountPaid:
+        typeof rawPayment?.amountPaid === "number"
+          ? rawPayment.amountPaid
+          : undefined,
+      remainingBalance:
+        typeof rawPayment?.remainingBalance === "number"
+          ? rawPayment.remainingBalance
+          : undefined,
+      advancePercentage:
+        typeof rawPayment?.advancePercentage === "number"
+          ? rawPayment.advancePercentage
+          : undefined,
+      minimumAdvanceAmount:
+        typeof rawPayment?.minimumAdvanceAmount === "number"
+          ? rawPayment.minimumAdvanceAmount
+          : undefined,
       currency: "INR",
       razorpay_order_id:
         typeof rawPayment?.razorpay_order_id === "string"
@@ -273,6 +289,13 @@ export async function createOrderRecord(
         method: draft.payment_method,
         status: paymentStatus,
         amount: draft.estimated_total,
+        amountPaid: 0,
+        remainingBalance:
+          draft.payment_method === "RAZORPAY"
+            ? draft.estimated_total
+            : 0,
+        advancePercentage: draft.advance_percentage,
+        minimumAdvanceAmount: draft.minimum_advance_amount,
         currency: "INR",
         razorpay_order_id: options?.razorpayOrderId ?? null,
         razorpay_payment_id: null,

@@ -3,6 +3,7 @@ export type ProductAvailability = "Available" | "Unavailable";
 export interface CatalogProductV2 {
   id: string;
   name: string;
+  tamilName: string | null;
   category: string;
   description: string;
   price: number;
@@ -34,6 +35,16 @@ export interface StoreSettings {
   currency: "INR";
   allowCashOnDelivery: boolean;
   allowRazorpay: boolean;
+  businessProfile: {
+    businessName: string;
+    email: string;
+    phone: string;
+  };
+  paymentSettings: {
+    minimumAdvancePercentage: number;
+    allowCashOnDelivery: boolean;
+    allowRazorpay: boolean;
+  };
   storeOpen: boolean;
   updatedAt: string;
 }
@@ -56,6 +67,8 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_STATUSES = [
   "Pending",
   "Paid",
+  "Partially Paid – Advance Received",
+  "Paid – Full Amount",
   "Failed",
   "Refunded",
   "COD Due",
@@ -108,6 +121,10 @@ export interface OrderPaymentInfo {
   method: PaymentMethod;
   status: PaymentStatus;
   amount: number;
+  amountPaid?: number;
+  remainingBalance?: number;
+  advancePercentage?: number;
+  minimumAdvanceAmount?: number;
   currency: "INR";
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;

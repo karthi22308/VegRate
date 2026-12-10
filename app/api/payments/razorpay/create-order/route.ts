@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     return jsonNoStore(
       {
         error:
-          "Online payment via Razorpay is not configured on the server yet. Please choose Cash on Delivery or contact VegRate.",
+          "Online payment via Razorpay is not configured on the server yet. Please choose Cash on Delivery or contact iFresh.",
       },
       503
     );
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
     if (!razorpayOrderId) {
       try {
         const rzpOrder = await createRazorpayRemoteOrder({
-          amountInInr: order.estimated_total,
+          amountInInr: draft.amount_to_pay,
           invoiceNumber: order.invoice_number,
           businessName: order.customer.business_name,
           customerPhone: order.customer.phone,
@@ -116,6 +116,10 @@ export async function POST(request: NextRequest) {
           payment: {
             ...current.payment,
             razorpay_order_id: rzpOrder.id,
+            amount: draft.amount_to_pay,
+            amountPaid: 0,
+            remainingBalance:
+              Math.round((order.estimated_total - draft.amount_to_pay) * 100) / 100,
             status:
               current.payment.status === "Failed"
                 ? "Pending"
@@ -146,8 +150,11 @@ export async function POST(request: NextRequest) {
         invoice_number: order.invoice_number,
         order_id: order.order_id,
         razorpay_order_id: razorpayOrderId,
-        amount_paise: Math.round(order.estimated_total * 100),
-        amount_inr: order.estimated_total,
+        amount_paise: Math.round(draft.amount_to_pay * 100),
+        amount_inr: draft.amount_to_pay,
+        order_total: order.estimated_total,
+        remaining_balance:
+          Math.round((order.estimated_total - draft.amount_to_pay) * 100) / 100,
         currency: "INR",
         key_id: keyId,
         mode,

@@ -29,6 +29,7 @@ interface ProductFormState {
   mode: "create" | "edit";
   id: string;
   name: string;
+  tamilName: string;
   category: string;
   description: string;
   price: string;
@@ -55,6 +56,7 @@ function emptyFormState(nextDisplayOrder: number): ProductFormState {
     mode: "create",
     id: "",
     name: "",
+    tamilName: "",
     category: "Daily Vegetables",
     description: "",
     price: "",
@@ -73,6 +75,7 @@ function productToFormState(product: CatalogProductV2): ProductFormState {
     mode: "edit",
     id: product.id,
     name: product.name,
+    tamilName: product.tamilName || "",
     category: product.category,
     description: product.description || product.notes || "",
     price: String(product.price),
@@ -223,6 +226,7 @@ export function AdminProductsClient({
     const payload: Record<string, unknown> = {
       ...(modalForm.id.trim() ? { id: modalForm.id.trim().toUpperCase() } : {}),
       name: modalForm.name.trim(),
+      tamilName: modalForm.tamilName.trim() || null,
       category: modalForm.category.trim(),
       description: modalForm.description.trim(),
       price: priceNum,
@@ -634,6 +638,21 @@ export function AdminProductsClient({
                     }
                     placeholder="Auto-generated e.g. VR-021"
                     className="mt-1 min-h-[42px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 font-mono text-sm uppercase disabled:bg-zinc-100 dark:border-[#2C3F33] dark:bg-[#0F1612] dark:disabled:bg-zinc-800"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
+                    Tamil Product Name
+                  </label>
+                  <input
+                    type="text"
+                    value={modalForm.tamilName}
+                    onChange={(e) =>
+                      setModalForm({ ...modalForm, tamilName: e.target.value })
+                    }
+                    placeholder="e.g., முருங்கைக்காய்"
+                    className="mt-1 min-h-[42px] w-full rounded-md border border-[#CBD8CF] bg-white px-3 text-sm dark:border-[#2C3F33] dark:bg-[#0F1612]"
                   />
                 </div>
 

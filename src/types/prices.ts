@@ -3,6 +3,7 @@ export type ProductAvailability = "Available" | "Unavailable";
 export interface VegetablePrice {
   id: string;
   name: string;
+  tamilName?: string | null;
   category: string;
   description?: string;
   price: number;

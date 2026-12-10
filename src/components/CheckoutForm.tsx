@@ -23,6 +23,7 @@ import type { ConfirmedOrderResponse, CustomerDetails } from "@/src/types/order"
 import type { PaymentMethod } from "@/src/types/v2";
 import { OrderConfirmation } from "./OrderConfirmation";
 import { OrderSummary } from "./OrderSummary";
+import { calculatePayment } from "@/src/lib/payment";
 
 declare global {
   interface Window {
@@ -114,9 +115,13 @@ export function CheckoutForm() {
     useState<PaymentMethod>(
       storeSettings.allowRazorpay ? "RAZORPAY" : "COD"
     );
+  const [paymentChoice, setPaymentChoice] =
+    useState<"ADVANCE" | "FULL">("ADVANCE");
 
   const effectivePaymentMethod: PaymentMethod =
-    selectedPaymentMethod === "RAZORPAY" &&
+    (storeSettings.paymentSettings?.minimumAdvancePercentage ?? 0) > 0
+      ? "RAZORPAY"
+      : selectedPaymentMethod === "RAZORPAY" &&
     !storeSettings.allowRazorpay &&
     storeSettings.allowCashOnDelivery
       ? "COD"
@@ -125,6 +130,15 @@ export function CheckoutForm() {
           storeSettings.allowRazorpay
         ? "RAZORPAY"
         : selectedPaymentMethod;
+
+  const minimumAdvancePercentage =
+    storeSettings.paymentSettings?.minimumAdvancePercentage ?? 0;
+  const advanceMandatory = minimumAdvancePercentage > 0;
+  const paymentCalculation = calculatePayment(
+    totals.estimatedTotal,
+    minimumAdvancePercentage,
+    paymentChoice
+  );
 
   const todayIst = useMemo(() => getTodayISTDateString(), []);
 
@@ -151,6 +165,7 @@ export function CheckoutForm() {
   ) => ({
     idempotency_key: idempotencyKey,
     payment_method: method,
+    payment_choice: advanceMandatory ? paymentChoice : "FULL",
     company_website: honeypot,
     customer: {
       name: form.name.trim(),
@@ -272,7 +287,7 @@ export function CheckoutForm() {
       key: key_id,
       amount: amount_paise,
       currency: currency || "INR",
-      name: "VegRate Wholesale",
+      name: "iFresh Wholesale",
       description: `Wholesale Produce Invoice ${invoice_number}`,
       order_id: razorpay_order_id,
       prefill,
@@ -300,7 +315,7 @@ export function CheckoutForm() {
             // Non-blocking
           }
           setSubmitError(
-            `Payment was cancelled for invoice ${invoice_number}. Your cart is preserved—you can retry online payment or switch to Cash on Delivery.`
+            `Payment was cancelled for invoice ${invoice_number}. Your cart is preserved—you can retry online payment.`
           );
           setIsSubmitting(false);
         },
@@ -428,7 +443,7 @@ export function CheckoutForm() {
       }
     } catch {
       setSubmitError(
-        "Unable to reach the VegRate order server. Check your connection and try again."
+        "Unable to reach the iFresh order server. Check your connection and try again."
       );
       setIsSubmitting(false);
     }
@@ -845,9 +860,37 @@ export function CheckoutForm() {
 
                 {noPaymentMethodsEnabled ? (
                   <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
-                    No payment options are currently enabled. Please contact VegRate.
+                    No payment options are currently enabled. Please contact iFresh.
                   </p>
                 ) : (
+                  <>
+                  {advanceMandatory ? (
+                    <div className="mt-4 space-y-3">
+                      <p className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                        An advance payment of at least {minimumAdvancePercentage}% is required to process your order.
+                      </p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {minimumAdvancePercentage < 100 ? (
+                          <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 border-[#16834A]">
+                            <input type="radio" name="payment_choice" checked={paymentChoice === "ADVANCE"} onChange={() => setPaymentChoice("ADVANCE")} className="mt-1 accent-[#16834A]" />
+                            <div>
+                              <div className="text-sm font-semibold">Pay Required Advance</div>
+                              <div className="mt-1 text-lg font-bold text-[#16834A]">₹{paymentCalculation.minimumAdvanceAmount.toLocaleString("en-IN")}</div>
+                              <div className="text-xs text-[#68736B]">Remaining: ₹{paymentCalculation.remainingBalance.toLocaleString("en-IN")}</div>
+                            </div>
+                          </label>
+                        ) : null}
+                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 border-[#16834A]">
+                          <input type="radio" name="payment_choice" checked={paymentChoice === "FULL"} onChange={() => setPaymentChoice("FULL")} className="mt-1 accent-[#16834A]" />
+                          <div>
+                            <div className="text-sm font-semibold">Pay Full Amount</div>
+                            <div className="mt-1 text-lg font-bold text-[#16834A]">₹{paymentCalculation.cartTotal.toLocaleString("en-IN")}</div>
+                            <div className="text-xs text-[#68736B]">Remaining: ₹0</div>
+                          </div>
+                        </label>
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {storeSettings.allowRazorpay ? (
                       <label
@@ -882,7 +925,7 @@ export function CheckoutForm() {
                       </label>
                     ) : null}
 
-                    {storeSettings.allowCashOnDelivery ? (
+                    {storeSettings.allowCashOnDelivery && !advanceMandatory ? (
                       <label
                         className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
                           selectedPaymentMethod === "COD"
@@ -915,6 +958,7 @@ export function CheckoutForm() {
                       </label>
                     ) : null}
                   </div>
+                  </>
                 )}
               </div>
             </div>

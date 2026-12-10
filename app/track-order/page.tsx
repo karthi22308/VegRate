@@ -4,7 +4,7 @@ import { OrderTrackingClient } from "@/src/components/OrderTrackingClient";
 export const metadata: Metadata = {
   title: "Track Order",
   description:
-    "Track your VegRate wholesale vegetable invoice and live delivery status.",
+    "Track your iFresh wholesale vegetable invoice and live delivery status.",
 };
 
 export default async function TrackOrderPage(props: {

@@ -33,6 +33,18 @@ export function AdminSettingsClient({
   const [allowRazorpay, setAllowRazorpay] = useState(
     initialSettings.allowRazorpay
   );
+  const [businessName, setBusinessName] = useState(
+    initialSettings.businessProfile.businessName
+  );
+  const [businessEmail, setBusinessEmail] = useState(
+    initialSettings.businessProfile.email
+  );
+  const [businessPhone, setBusinessPhone] = useState(
+    initialSettings.businessProfile.phone
+  );
+  const [minimumAdvance, setMinimumAdvance] = useState(
+    String(initialSettings.paymentSettings.minimumAdvancePercentage)
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -49,6 +61,19 @@ export function AdminSettingsClient({
       );
       return;
     }
+    const advance = Number(minimumAdvance);
+    if (!Number.isInteger(advance) || advance < 0 || advance > 100) {
+      setError("Minimum Advance Payment (%) must be a whole number from 0 to 100.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(businessEmail.trim())) {
+      setError("Business email format is invalid.");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(businessPhone.replace(/\D/g, ""))) {
+      setError("Business phone must be a valid 10-digit Indian mobile number.");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -57,6 +82,12 @@ export function AdminSettingsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           minimumOrderQuantityKg: minKg,
+          minimumAdvancePercentage: advance,
+          businessProfile: {
+            businessName: businessName.trim(),
+            email: businessEmail.trim(),
+            phone: businessPhone.replace(/\D/g, "").slice(-10),
+          },
           storeOpen,
           allowCashOnDelivery: allowCod,
           allowRazorpay,
@@ -78,6 +109,12 @@ export function AdminSettingsClient({
       setStoreOpen(data.settings.storeOpen);
       setAllowCod(data.settings.allowCashOnDelivery);
       setAllowRazorpay(data.settings.allowRazorpay);
+      setBusinessName(data.settings.businessProfile.businessName);
+      setBusinessEmail(data.settings.businessProfile.email);
+      setBusinessPhone(data.settings.businessProfile.phone);
+      setMinimumAdvance(
+        String(data.settings.paymentSettings.minimumAdvancePercentage)
+      );
       setSavedMsg(
         `Store settings saved (Minimum order: ${data.settings.minimumOrderQuantityKg} KG).`
       );
@@ -182,6 +219,29 @@ export function AdminSettingsClient({
         </div>
 
         <div className="rounded-xl border border-[#DDE6DF] bg-white p-6 shadow-2xs dark:border-[#28382E] dark:bg-[#16201A]">
+          <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
+            Business Contact Information
+          </h2>
+          <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
+            These details are stored centrally and displayed across the public website.
+          </p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-3">
+            <label className="text-sm font-medium">
+              Business Name
+              <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} required className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] px-3 dark:border-[#2C3F33] dark:bg-[#0F1612]" />
+            </label>
+            <label className="text-sm font-medium">
+              Business Email
+              <input type="email" value={businessEmail} onChange={(e) => setBusinessEmail(e.target.value)} required className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] px-3 dark:border-[#2C3F33] dark:bg-[#0F1612]" />
+            </label>
+            <label className="text-sm font-medium">
+              Business Phone
+              <input type="tel" value={businessPhone} onChange={(e) => setBusinessPhone(e.target.value)} required className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#CBD8CF] px-3 dark:border-[#2C3F33] dark:bg-[#0F1612]" />
+            </label>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#DDE6DF] bg-white p-6 shadow-2xs dark:border-[#28382E] dark:bg-[#16201A]">
           <div className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-[#16834A]" aria-hidden="true" />
             <h2 className="text-base font-bold text-[#202B24] dark:text-[#ECF2EE]">
@@ -192,6 +252,26 @@ export function AdminSettingsClient({
             Control which payment options customers can select at checkout. API keys
             and webhook secrets are never exposed to the browser.
           </p>
+
+          <div className="mt-5 rounded-lg border border-[#CBE3D3] bg-[#F8FAF8] p-4 dark:border-[#28513A] dark:bg-[#0F1612]">
+            <label htmlFor="minimum-advance" className="block text-sm font-semibold text-[#202B24] dark:text-[#ECF2EE]">
+              Minimum Advance Payment (%)
+            </label>
+            <input
+              id="minimum-advance"
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              required
+              value={minimumAdvance}
+              onChange={(e) => setMinimumAdvance(e.target.value)}
+              className="mt-1.5 min-h-[44px] w-32 rounded-md border border-[#CBD8CF] px-3 font-semibold tabular-nums dark:border-[#2C3F33] dark:bg-[#16201A]"
+            />
+            <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
+              0 disables mandatory advance payment. 100 requires full payment. Applies to new orders only.
+            </p>
+          </div>
 
           <div className="mt-5 space-y-4">
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#DDE6DF] bg-[#F8FAF8] p-4 dark:border-[#28382E] dark:bg-[#0F1612]">

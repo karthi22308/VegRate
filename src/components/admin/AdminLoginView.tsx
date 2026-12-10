@@ -63,7 +63,7 @@ export function AdminLoginView({ configured }: AdminLoginViewProps) {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to VegRate Storefront
+          Back to iFresh Storefront
         </Link>
         <ThemeToggle />
       </div>

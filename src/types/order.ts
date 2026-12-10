@@ -4,6 +4,7 @@ import type { DeliveryStatus, PaymentMethod, PaymentStatus } from "./v2";
 export interface CartItem {
   productId: string;
   name: string;
+  tamilName?: string | null;
   category: string;
   unit: string;
   unitPrice: number;

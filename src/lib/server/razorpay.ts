@@ -307,7 +307,10 @@ export async function applyOrderPaymentUpdate(
         note: params.note ?? null,
       };
 
-      const isPaidNow = params.targetStatus === "Paid";
+      const isPaidNow =
+        params.targetStatus === "Paid" ||
+        params.targetStatus === "Paid – Full Amount" ||
+        params.targetStatus === "Partially Paid – Advance Received";
 
       return {
         ...current,

@@ -18,7 +18,7 @@ export const ORDER_CONFIG = {
   razorpayVerifyEndpoint: "/api/payments/razorpay/verify",
   razorpayFailureEndpoint: "/api/payments/razorpay/failure",
   disclaimerText:
-    "Your wholesale order is recorded against live VegRate catalogue rates. Delivery scheduling and weighment confirmation will be updated on your order tracking timeline.",
+    "Your wholesale order is recorded against live iFresh catalogue rates. Delivery scheduling and weighment confirmation will be updated on your order tracking timeline.",
 } as const;
 
 export const TAMIL_NADU_DISTRICTS = [

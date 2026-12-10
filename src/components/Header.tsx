@@ -6,22 +6,25 @@ import { Menu, ShoppingCart, X } from "lucide-react";
 import { useCart } from "@/src/context/CartContext";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "./LanguageToggle";
+import { useLanguage } from "@/src/context/LanguageContext";
 
 const NAV_ITEMS = [
-  { label: "Home", href: "/" },
-  { label: "Vegetables", href: "/#vegetables" },
-  { label: "Track Order", href: "/track-order" },
-  { label: "Contact", href: "/#contact" },
+  { key: "home" as const, href: "/" },
+  { key: "vegetables" as const, href: "/#vegetables" },
+  { key: "trackOrder" as const, href: "/track-order" },
+  { key: "contact" as const, href: "/#contact" },
 ];
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { totals, openDrawer } = useCart();
+  const { t } = useLanguage();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#DDE6DF] bg-white/95 backdrop-blur-sm dark:border-[#28382E] dark:bg-[#16201A]/95">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <BrandLogo href="/" showSubtext />
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-4 sm:px-6 lg:px-8">
+        <BrandLogo href="/" size="header" />
 
         <nav
           className="hidden items-center gap-1 lg:flex"
@@ -33,7 +36,7 @@ export function Header() {
               href={item.href}
               className="rounded-md px-3 py-2 text-sm font-medium text-[#202B24] transition-colors hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22] dark:hover:text-[#6EE7A0]"
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
@@ -43,13 +46,13 @@ export function Header() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open shopping cart drawer (${totals.distinctItems} items, ${totals.totalWeightKg} KG)`}
-            className="relative inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#DDE6DF] bg-white px-3 text-sm font-semibold text-[#202B24] transition-colors hover:border-[#16834A] hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:border-[#34C776] dark:hover:bg-[#1D2A22]"
+            className="relative inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#DDE6DF] bg-white px-3 text-sm font-semibold text-[#202B24] transition-colors hover:border-[#16834A] hover:bg-[#EAF6EE] hover:text-[#105C37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16834A] max-[380px]:hidden dark:border-[#28382E] dark:bg-[#16201A] dark:text-[#ECF2EE] dark:hover:border-[#34C776] dark:hover:bg-[#1D2A22]"
           >
             <ShoppingCart className="h-4 w-4 text-[#16834A] dark:text-[#34C776]" aria-hidden="true" />
             <span className="hidden sm:inline tabular-nums">
               {totals.totalWeightKg} KG
             </span>
-            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#16834A] px-1.5 text-[11px] font-bold text-white tabular-nums">
+            <span className="hidden h-5 min-w-[20px] items-center justify-center rounded-full bg-[#16834A] px-1.5 text-[11px] font-bold text-white tabular-nums sm:inline-flex">
               {totals.distinctItems}
             </span>
           </button>
@@ -61,6 +64,7 @@ export function Header() {
             View Cart
           </Link>
 
+          <LanguageToggle />
           <ThemeToggle />
 
           <button
@@ -93,7 +97,7 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-md px-3 text-base font-medium text-[#202B24] transition-colors hover:bg-[#EAF6EE] hover:text-[#105C37] dark:text-[#ECF2EE] dark:hover:bg-[#1D2A22] dark:hover:text-[#6EE7A0]"
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             ))}
             <Link

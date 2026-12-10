@@ -105,9 +105,24 @@ function normalizeProduct(raw: unknown, fallbackOrder: number): CatalogProductV2
       ? item.updatedAt
       : getISTNowIso();
 
+  const COMMON_TAMIL_NAMES: Record<string, string> = {
+    TOMATO: "தக்காளி",
+    ONION: "வெங்காயம்",
+    POTATO: "உருளைக்கிழங்கு",
+    CARROT: "கேரட்",
+    CABBAGE: "முட்டைக்கோஸ்",
+    BRINJAL: "கத்திரிக்காய்",
+    DRUMSTICK: "முருங்கைக்காய்",
+  };
+  const tamilName =
+    typeof item.tamilName === "string" && item.tamilName.trim()
+      ? sanitizeShortText(item.tamilName, 140)
+      : COMMON_TAMIL_NAMES[id] || null;
+
   return {
     id,
     name,
+    tamilName,
     category,
     description,
     price: Math.round(price * 100) / 100,
@@ -230,6 +245,7 @@ export async function getPublicCatalogDocument(
 export interface ProductMutationInput {
   id?: string;
   name: string;
+  tamilName: string | null;
   category: string;
   description?: string;
   price: number;
@@ -262,6 +278,8 @@ function validateProductInput(
   if (name.length < 2) {
     throw new CatalogValidationError("Product name must be at least 2 characters.");
   }
+  const tamilName =
+    typeof obj.tamilName === "string" ? sanitizeShortText(obj.tamilName, 140) || null : null;
 
   const category = sanitizeShortText(obj.category, 80);
   if (category.length < 2) {
@@ -332,6 +350,7 @@ function validateProductInput(
   return {
     id: rawId || undefined,
     name,
+    tamilName,
     category,
     description,
     price: Math.round(price * 100) / 100,
@@ -381,6 +400,7 @@ export async function createCatalogProduct(
     const newProduct: CatalogProductV2 = {
       id,
       name: validated.name,
+      tamilName: validated.tamilName,
       category: validated.category,
       description: validated.description || "",
       price: validated.price,
@@ -452,6 +472,7 @@ export async function updateCatalogProduct(
     const mergedCandidate = {
       id: existing.id,
       name: rawObj.name ?? existing.name,
+      tamilName: rawObj.tamilName ?? existing.tamilName,
       category: rawObj.category ?? existing.category,
       description:
         rawObj.description !== undefined
@@ -478,6 +499,7 @@ export async function updateCatalogProduct(
     const updatedProduct: CatalogProductV2 = {
       ...existing,
       name: validated.name,
+      tamilName: validated.tamilName,
       category: validated.category,
       description: validated.description || "",
       price: validated.price,
