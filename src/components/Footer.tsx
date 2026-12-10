@@ -100,12 +100,14 @@ export function Footer() {
                   {storeSettings.businessProfile.phone}
                 </a>
               </li>
-              <li className="text-xs">
-                <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
-                  Address:{" "}
-                </span>
-                {SITE_CONFIG.contact.addressPlaceholder}
-              </li>
+              {SITE_CONFIG.contact.address ? (
+                <li className="text-xs">
+                  <span className="font-medium text-[#202B24] dark:text-[#ECF2EE]">
+                    Address:{" "}
+                  </span>
+                  {SITE_CONFIG.contact.address}
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>
