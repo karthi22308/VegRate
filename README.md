@@ -62,4 +62,4 @@ npm run build
 
 ## Legacy V1 Pipeline Note
 
-The legacy V1 Excel/Python price-seeding workflow (`data/prices.xlsx`, `scripts/convert_prices.py`, `scripts/export_orders.py`) and Azure Functions backend (`api/`) have been superseded by the live Admin Dashboard and Next.js Route Handlers. Legacy files remain archived in the repository for reference and are not used at runtime or during deployment.
+The legacy V1 Excel/Python price-seeding workflow (`data/prices.xlsx`, `scripts/convert_prices.py`, `scripts/export_orders.py`) and Azure Functions backend (`api/`) have been superseded by the live Admin Dashboard and Next.js Route Handlers. Legacy files remain archived in the repository for reference and are not used at runtime or during deployment. 
