@@ -155,6 +155,13 @@ the actual FastAPI origin with `/api/v1` (for example
 building; changing it requires a frontend rebuild. Never put Google client
 secrets, database credentials, or backend secrets in a `NEXT_PUBLIC_` setting.
 
+Prefer the custom API hostname `api.ifresh.food` so the storefront and API are
+same-site. Production session cookies use `SameSite=None; Secure` to support
+credentialed requests when the API is still hosted on the cross-site
+`azurewebsites.net` hostname. Browser privacy settings may still block
+third-party cookies on that hostname, so the custom API domain is required for
+reliable production sessions.
+
 Registration and login have a process-local rate limit. Configure a shared
 rate-limit policy at the production ingress/API gateway as well when running
 multiple backend workers or instances.
