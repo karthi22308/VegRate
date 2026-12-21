@@ -20,6 +20,7 @@
    then verify the catalogue and store settings are loaded from FastAPI. Use
    `/docs` on port 8000 to inspect the backend API.
 
+
 Never commit `../vegratebackend/.env` or `.env.local`. The checked-in `.env.example`
 files contain placeholder values only. Keep sample prices marked as
 demonstration data and replace them with verified live prices before launch.
