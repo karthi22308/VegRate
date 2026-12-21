@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -25,6 +25,8 @@ import { OrderConfirmation } from "./OrderConfirmation";
 import { OrderSummary } from "./OrderSummary";
 import { calculatePayment } from "@/src/lib/payment";
 import { useLanguage } from "@/src/context/LanguageContext";
+import { useAuth } from "@/src/context/AuthContext";
+import { CheckoutAuthGate } from "@/src/components/auth/CheckoutAuthGate";
 
 declare global {
   interface Window {
@@ -90,6 +92,7 @@ async function loadRazorpayCheckoutScript(): Promise<boolean> {
 
 export function CheckoutForm() {
   const { t } = useLanguage();
+  const { currentUser, isLoading: isAuthLoading } = useAuth();
   const {
     items,
     totals,
@@ -112,6 +115,7 @@ export function CheckoutForm() {
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
     createIdempotencyKey()
   );
+  const submissionLock = useRef(false);
 
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<PaymentMethod>(
@@ -159,6 +163,11 @@ export function CheckoutForm() {
       return next;
     });
     setSubmitError(null);
+  };
+
+  const finishSubmitting = () => {
+    submissionLock.current = false;
+    setIsSubmitting(false);
   };
 
   const buildRequestPayload = (
@@ -214,7 +223,9 @@ export function CheckoutForm() {
       : null;
 
     if (!response.ok) {
-      if (payload && typeof payload.error === "string") {
+      if (payload && typeof payload.detail === "string") {
+        setSubmitError(t(payload.detail));
+      } else if (payload && typeof payload.error === "string") {
         setSubmitError(t(payload.error));
       } else {
         setSubmitError(
@@ -223,7 +234,7 @@ export function CheckoutForm() {
           })
         );
       }
-      setIsSubmitting(false);
+      finishSubmitting();
       return;
     }
 
@@ -231,12 +242,12 @@ export function CheckoutForm() {
       setSubmitError(
         "Received an unexpected response from the order server. Your cart was preserved."
       );
-      setIsSubmitting(false);
+      finishSubmitting();
       return;
     }
 
     completeOrderSuccess(payload as unknown as ConfirmedOrderResponse);
-    setIsSubmitting(false);
+    finishSubmitting();
   };
 
   const handleRazorpayCheckout = async (normalizedPhone: string) => {
@@ -260,7 +271,7 @@ export function CheckoutForm() {
           orderPayload?.error ||
           `Could not create the order (HTTP ${orderResponse.status}). Your cart was preserved.`
       );
-      setIsSubmitting(false);
+      finishSubmitting();
       return;
     }
 
@@ -269,7 +280,7 @@ export function CheckoutForm() {
       setSubmitError(
         "Unable to load Razorpay Checkout script. Check your internet connection or choose Cash on Delivery."
       );
-      setIsSubmitting(false);
+      finishSubmitting();
       return;
     }
 
@@ -305,7 +316,7 @@ export function CheckoutForm() {
           createPayload?.detail ||
           "Could not initialize online payment. Please try again or select Cash on Delivery."
       );
-      setIsSubmitting(false);
+      finishSubmitting();
       return;
     }
 
@@ -349,7 +360,7 @@ export function CheckoutForm() {
           setSubmitError(
             `Payment was cancelled for invoice ${invoice_number}. Your cart is preserved—you can retry online payment.`
           );
-          setIsSubmitting(false);
+          finishSubmitting();
         },
       },
       handler: async (rzpResponse: {
@@ -381,17 +392,17 @@ export function CheckoutForm() {
               verifyPayload?.error ||
                 `Payment verification did not complete for ${invoice_number}. Please check your tracking status or contact support.`
             );
-            setIsSubmitting(false);
+            finishSubmitting();
             return;
           }
 
           completeOrderSuccess(verifyPayload);
-          setIsSubmitting(false);
+          finishSubmitting();
         } catch {
           setSubmitError(
             `Unable to reach the server to verify payment for ${invoice_number}. Your order will reconcile via webhook if payment succeeded.`
           );
-          setIsSubmitting(false);
+          finishSubmitting();
         }
       },
     });
@@ -423,7 +434,7 @@ export function CheckoutForm() {
           reason: errDesc,
         })
       );
-      setIsSubmitting(false);
+      finishSubmitting();
     });
 
     rzp.open();
@@ -473,6 +484,12 @@ export function CheckoutForm() {
       return;
     }
 
+    if (!currentUser) {
+      setSubmitError("Please sign in before submitting your order.");
+      return;
+    }
+    if (submissionLock.current) return;
+    submissionLock.current = true;
     setIsSubmitting(true);
     try {
       if (effectivePaymentMethod === "RAZORPAY") {
@@ -484,9 +501,34 @@ export function CheckoutForm() {
       setSubmitError(
         "Unable to reach the iFresh order server. Check your connection and try again."
       );
-      setIsSubmitting(false);
+      finishSubmitting();
     }
   };
+
+  if (isAuthLoading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8" role="status">
+        Checking your iFresh session...
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="bg-[#F8FAF8] py-10 sm:py-14 dark:bg-[#0F1612]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/cart"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#16834A] hover:text-[#105C37] dark:text-[#34C776]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t("Back to Shopping Cart")}
+          </Link>
+          <CheckoutAuthGate />
+        </div>
+      </div>
+    );
+  }
 
   if (activeConfirmation) {
     return (

@@ -4,6 +4,7 @@ import { StorefrontShell } from "@/src/components/StorefrontShell";
 import { SkipToContent } from "@/src/components/SkipToContent";
 import { SITE_CONFIG } from "@/src/config/site";
 import { CartProvider } from "@/src/context/CartContext";
+import { AuthProvider } from "@/src/context/AuthContext";
 import { LanguageProvider } from "@/src/context/LanguageContext";
 import { getStoreSettings } from "@/src/lib/server/settingsStore";
 import type { StoreSettings } from "@/src/types/v2";
@@ -98,10 +99,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           initialSettings={initialSettings}
           initialSettingsError={initialSettingsError}
         >
-          <LanguageProvider>
-          <SkipToContent />
-          <StorefrontShell>{children}</StorefrontShell>
-          </LanguageProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <SkipToContent />
+              <StorefrontShell>{children}</StorefrontShell>
+            </LanguageProvider>
+          </AuthProvider>
         </CartProvider>
       </body>
     </html>

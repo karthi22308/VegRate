@@ -28,10 +28,10 @@ export async function apiRequest<T>(
   });
   const payload = await response.json().catch(() => null) as
     | T
-    | { detail?: string; error?: string }
+    | { detail?: unknown; error?: unknown }
     | null;
   if (!response.ok) {
-    const detail =
+    const rawDetail =
       payload && typeof payload === "object"
         ? "detail" in payload
           ? payload.detail
@@ -39,8 +39,22 @@ export async function apiRequest<T>(
             ? payload.error
             : null
         : null;
+    const detail =
+      typeof rawDetail === "string"
+        ? rawDetail
+        : Array.isArray(rawDetail)
+          ? rawDetail
+              .map((item) =>
+                item && typeof item === "object" && "msg" in item &&
+                typeof item.msg === "string"
+                  ? item.msg
+                  : null
+              )
+              .filter((message): message is string => message !== null)
+              .join("; ")
+          : null;
     throw new ApiError(
-      typeof detail === "string" ? detail : `Request failed (${response.status})`,
+      detail || `Request failed (${response.status})`,
       response.status
     );
   }

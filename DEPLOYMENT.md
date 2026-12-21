@@ -133,10 +133,31 @@ mssql+pyodbc://<runtime-user>:<encoded-password>@<server>.database.windows.net:1
 
 ## Google OAuth
 
-The backend has an ID-token verification endpoint, but the current frontend
-does not provide a complete Google sign-in flow. Do not configure or advertise
-Google sign-in in production until the client token flow and its authorized
-origins have been implemented and tested.
+Configure both applications with the same Google OAuth **Web application**
+client ID:
+
+- Frontend build setting: `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
+- Backend runtime setting: `GOOGLE_CLIENT_ID`
+
+In Google Cloud Console, add the production frontend origin
+`https://www.ifresh.food` under **Authorized JavaScript origins**. Add the exact
+local development origin (normally `http://localhost:3000`) when testing
+locally. Do not add the API URL as a JavaScript origin unless the Google
+Identity Services button is hosted there. The ID token is sent to FastAPI and
+verified against the backend `GOOGLE_CLIENT_ID`; the frontend does not use
+profile fields as authentication evidence.
+
+Set the backend `FRONTEND_URL` to `https://www.ifresh.food` in production. This
+is the exact credentialed CORS and browser-origin allowlist entry. Set both
+frontend `NEXT_PUBLIC_API_BASE_URL` and server-only `API_SERVER_BASE_URL` to
+the actual FastAPI origin with `/api/v1` (for example
+`https://api.ifresh.food/api/v1`). Configure the frontend client ID before
+building; changing it requires a frontend rebuild. Never put Google client
+secrets, database credentials, or backend secrets in a `NEXT_PUBLIC_` setting.
+
+Registration and login have a process-local rate limit. Configure a shared
+rate-limit policy at the production ingress/API gateway as well when running
+multiple backend workers or instances.
 
 ## Razorpay
 
