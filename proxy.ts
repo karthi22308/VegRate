@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifySessionToken } from "./src/lib/server/auth";
 
 export const config = {
   matcher: ["/admin/:path+", "/api/admin/:path*"],
@@ -18,8 +17,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  const session = verifySessionToken(token);
+  const session = request.cookies.get("ifresh_session")?.value;
 
   if (pathname.startsWith("/api/admin/")) {
     if (!session) {

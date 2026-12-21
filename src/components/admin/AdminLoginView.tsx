@@ -94,14 +94,13 @@ export function AdminLoginView({ configured }: AdminLoginViewProps) {
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">
-                    Server admin credentials are not configured yet.
+                    No administrator account is available yet.
                   </p>
                   <p className="mt-1">
-                    Set <code className="font-mono">ADMIN_EMAIL</code>,{" "}
-                    <code className="font-mono">ADMIN_PASSWORD_HASH</code> (generated
-                    via <code className="font-mono">npm run admin:hash</code>), and{" "}
-                    <code className="font-mono">ADMIN_SESSION_SECRET</code> in your
-                    server environment configuration.
+                    From the `C:\GitHubRepos\vegratebackend` folder, run{" "}
+                    <code className="font-mono">python -m scripts.create_admin</code>
+                    {" "}to create an admin account. The password is entered
+                    interactively and stored only as a salted hash in SQL.
                   </p>
                 </div>
               </div>

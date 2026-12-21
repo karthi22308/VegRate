@@ -200,6 +200,7 @@ export function CheckoutForm() {
     setSubmittingLabel("Placing Cash on Delivery Order...");
     const response = await fetch(ORDER_CONFIG.apiEndpoint, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         "Idempotency-Key": idempotencyKey,
@@ -241,6 +242,28 @@ export function CheckoutForm() {
   const handleRazorpayCheckout = async (normalizedPhone: string) => {
     setSubmittingLabel("Initializing Razorpay Checkout...");
 
+    const orderResponse = await fetch(ORDER_CONFIG.apiEndpoint, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(buildRequestPayload(normalizedPhone, "RAZORPAY")),
+    });
+    const orderPayload = (await orderResponse.json().catch(() => null)) as
+      | (ConfirmedOrderResponse & { detail?: string; error?: string })
+      | null;
+    if (!orderResponse.ok || !orderPayload?.invoice_number || !orderPayload.order_id) {
+      setSubmitError(
+        orderPayload?.detail ||
+          orderPayload?.error ||
+          `Could not create the order (HTTP ${orderResponse.status}). Your cart was preserved.`
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
     const loaded = await loadRazorpayCheckoutScript();
     if (!loaded || !window.Razorpay) {
       setSubmitError(
@@ -252,11 +275,11 @@ export function CheckoutForm() {
 
     const createRes = await fetch(ORDER_CONFIG.razorpayCreateOrderEndpoint, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
       },
-      body: JSON.stringify(buildRequestPayload(normalizedPhone, "RAZORPAY")),
+      body: JSON.stringify({ invoice_number: orderPayload.invoice_number }),
     });
 
     const createPayload = (await createRes.json().catch(() => null)) as {
@@ -267,6 +290,7 @@ export function CheckoutForm() {
       currency?: string;
       key_id?: string;
       mode?: string;
+      detail?: string;
       prefill?: { name: string; email: string; contact: string };
     } | null;
 
@@ -278,6 +302,7 @@ export function CheckoutForm() {
     ) {
       setSubmitError(
         createPayload?.error ||
+          createPayload?.detail ||
           "Could not initialize online payment. Please try again or select Cash on Delivery."
       );
       setIsSubmitting(false);
@@ -310,6 +335,7 @@ export function CheckoutForm() {
           try {
             await fetch(ORDER_CONFIG.razorpayFailureEndpoint, {
               method: "POST",
+              credentials: "include",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 invoice_number,
@@ -336,6 +362,7 @@ export function CheckoutForm() {
         try {
           const verifyRes = await fetch(ORDER_CONFIG.razorpayVerifyEndpoint, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               invoice_number,
@@ -379,6 +406,7 @@ export function CheckoutForm() {
       try {
         await fetch(ORDER_CONFIG.razorpayFailureEndpoint, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             invoice_number,

@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "@/src/lib/apiClient";
+
 export const ORDER_CONFIG = {
   fallbackMinimumOrderWeightKg: 100,
   weightUnit: "KG",
@@ -10,13 +12,13 @@ export const ORDER_CONFIG = {
   timezone: "Asia/Kolkata",
   cartStorageKey: "vegrate-wholesale-cart-v1",
   lastOrderStorageKey: "vegrate-last-order-v1",
-  apiEndpoint: "/api/orders",
-  catalogEndpoint: "/api/catalog",
-  settingsEndpoint: "/api/settings",
-  trackEndpoint: "/api/orders/track",
-  razorpayCreateOrderEndpoint: "/api/payments/razorpay/create-order",
-  razorpayVerifyEndpoint: "/api/payments/razorpay/verify",
-  razorpayFailureEndpoint: "/api/payments/razorpay/failure",
+  apiEndpoint: `${API_BASE_URL}/orders`,
+  catalogEndpoint: `${API_BASE_URL}/products`,
+  settingsEndpoint: `${API_BASE_URL}/settings/public`,
+  trackEndpoint: `${API_BASE_URL}/tracking`,
+  razorpayCreateOrderEndpoint: `${API_BASE_URL}/payments/razorpay/create-order`,
+  razorpayVerifyEndpoint: `${API_BASE_URL}/payments/razorpay/verify`,
+  razorpayFailureEndpoint: `${API_BASE_URL}/payments/razorpay/failure`,
   disclaimerText:
     "Your wholesale order is recorded against live iFresh catalogue rates. Delivery scheduling and weighment confirmation will be updated on your order tracking timeline.",
 } as const;

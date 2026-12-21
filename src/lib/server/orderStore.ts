@@ -27,6 +27,7 @@ import {
   getISTTodayDateString,
   getISTYearMonth,
 } from "./time";
+import { fetchLocalApi, LocalApiError } from "./localApi";
 
 interface IdempotencyMarker {
   invoice_number: string;
@@ -425,6 +426,16 @@ export async function getOrderByInvoiceNumber(
   invoiceNumber: string,
   storeOverride?: VegRateBlobStore
 ): Promise<StoredOrderV2 | null> {
+  if (!storeOverride) {
+    try {
+      return await fetchLocalApi<StoredOrderV2>(
+        `/admin/orders/${encodeURIComponent(invoiceNumber)}`
+      );
+    } catch (error) {
+      if (error instanceof LocalApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
   const store = storeOverride ?? getBlobStore();
   const located = await findOrderLocation(invoiceNumber, store);
   return located?.order ?? null;
@@ -508,6 +519,29 @@ export async function updateOrderDeliveryStatus(
 
   const cleanNote = options.note ? sanitizeText(options.note, 300) : null;
 
+  if (!storeOverride) {
+    try {
+      return await fetchLocalApi<StoredOrderV2>(
+        `/admin/orders/${encodeURIComponent(invoiceNumber)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            deliveryStatus: options.deliveryStatus,
+            paymentStatus: options.paymentStatus,
+            note: cleanNote,
+            estimatedDeliveryDate: options.estimatedDeliveryDate,
+          }),
+        }
+      );
+    } catch (error) {
+      if (error instanceof LocalApiError) {
+        throw new OrderValidationError(error.message, error.status);
+      }
+      throw error;
+    }
+  }
+
   return mutateOrderByInvoiceNumber(
     invoiceNumber,
     (current) => {
@@ -572,6 +606,9 @@ export async function updateOrderDeliveryStatus(
 export async function listAllOrders(
   storeOverride?: VegRateBlobStore
 ): Promise<StoredOrderV2[]> {
+  if (!storeOverride) {
+    return fetchLocalApi<StoredOrderV2[]>("/admin/orders");
+  }
   const store = storeOverride ?? getBlobStore();
   const blobNames = await store.listBlobs("orders/");
   const orderFiles = blobNames.filter(

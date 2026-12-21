@@ -834,7 +834,7 @@ export function AdminProductsClient({
 
               <div className="rounded-lg border border-[#DDE6DF] bg-[#F8FAF8] p-4 dark:border-[#28382E] dark:bg-[#0F1612]">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#68736B] dark:text-[#A1B0A6]">
-                  Product Image (Stored in Azure Blob Storage)
+                  Product Image (Stored in local development storage)
                 </p>
                 <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -862,7 +862,7 @@ export function AdminProductsClient({
                       )}
                       <span>
                         {uploadingImage
-                          ? "Uploading to Blob Storage..."
+                          ? "Uploading locally..."
                           : "Upload JPG / PNG / WebP (Max 5 MB)"}
                       </span>
                       <input

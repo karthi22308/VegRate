@@ -53,7 +53,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   minimumOrderQuantityKg: ORDER_CONFIG.fallbackMinimumOrderWeightKg,
   currency: "INR",
   allowCashOnDelivery: true,
-  allowRazorpay: true,
+  allowRazorpay: false,
   businessProfile: {
     businessName: "iFresh",
     email: "ifreshroots@gmail.com",
@@ -62,7 +62,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   paymentSettings: {
     minimumAdvancePercentage: 0,
     allowCashOnDelivery: true,
-    allowRazorpay: true,
+    allowRazorpay: false,
   },
   storeOpen: true,
   updatedAt: "",

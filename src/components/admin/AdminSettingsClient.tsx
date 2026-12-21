@@ -156,8 +156,8 @@ export function AdminSettingsClient({
             </h2>
           </div>
           <p className="mt-1 text-xs text-[#68736B] dark:text-[#A1B0A6]">
-            Stored in Azure Blob Storage (settings/store-settings.json) and enforced
-            on both storefront cart and server checkout validation.
+            Stored in the local SQL database and enforced by both the storefront
+            and backend checkout validation.
           </p>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">

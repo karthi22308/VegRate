@@ -1,25 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
-import {
-  adminLoginRateLimiter,
-  createSessionToken,
-  getAdminSessionCookieOptions,
-  isAdminAuthConfigured,
-  verifyAdminCredentials,
-} from "@/src/lib/server/auth";
+import type { NextRequest } from "next/server";
+import { adminLoginRateLimiter } from "@/src/lib/server/auth";
 import { jsonNoStore } from "@/src/lib/server/http";
 import { getClientIpFromHeaders } from "@/src/lib/server/rateLimit";
+import { proxyLocalApi } from "@/src/lib/server/localApi";
 
 export async function POST(request: NextRequest) {
-  if (!isAdminAuthConfigured()) {
-    return jsonNoStore(
-      {
-        error:
-          "Admin authentication is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH in server environment variables.",
-      },
-      503
-    );
-  }
-
   const clientIp = getClientIpFromHeaders(request.headers);
   const ipRate = adminLoginRateLimiter.check(`ip:${clientIp}`, Date.now(), false);
   if (!ipRate.allowed) {
@@ -32,6 +17,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const forwardedRequest = request.clone();
   let body: unknown;
   try {
     body = await request.json();
@@ -69,30 +55,29 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const valid = verifyAdminCredentials(normalizedEmail, password);
-  if (!valid) {
-    adminLoginRateLimiter.check(`ip:${clientIp}`, Date.now(), true);
-    adminLoginRateLimiter.check(`email:${normalizedEmail}`, Date.now(), true);
-    return jsonNoStore({ error: "Invalid administrator email or password." }, 401);
-  }
-
-  adminLoginRateLimiter.reset(`ip:${clientIp}`);
-  adminLoginRateLimiter.reset(`email:${normalizedEmail}`);
-
-  const token = createSessionToken(normalizedEmail);
-  const response = NextResponse.json(
-    {
-      authenticated: true,
-      email: normalizedEmail,
-    },
-    {
-      status: 200,
-      headers: { "Cache-Control": "no-store" },
+  try {
+    const response = await proxyLocalApi(forwardedRequest, "/auth/login");
+    const result = await response.clone().json().catch(() => null) as {
+      email?: string;
+      roles?: string[];
+      detail?: string;
+    } | null;
+    if (!response.ok) {
+      adminLoginRateLimiter.check(`ip:${clientIp}`, Date.now(), true);
+      adminLoginRateLimiter.check(`email:${normalizedEmail}`, Date.now(), true);
+      return jsonNoStore(
+        { error: result?.detail || "Administrator sign-in failed." },
+        response.status
+      );
     }
-  );
-  response.cookies.set({
-    ...getAdminSessionCookieOptions(),
-    value: token,
-  });
-  return response;
+    if (!result?.roles?.includes("admin")) {
+      return jsonNoStore({ error: "This account does not have the administrator role." }, 403);
+    }
+    adminLoginRateLimiter.reset(`ip:${clientIp}`);
+    adminLoginRateLimiter.reset(`email:${normalizedEmail}`);
+    return response;
+  } catch (error) {
+    console.error("Admin sign-in backend request failed:", error);
+    return jsonNoStore({ error: "Unable to reach the authentication backend." }, 502);
+  }
 }

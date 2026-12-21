@@ -6,6 +6,7 @@ import {
 } from "./blobStore";
 import { revalidateStorefrontRoutes } from "./revalidate";
 import { getISTNowIso } from "./time";
+import { fetchLocalApi } from "./localApi";
 
 export const SETTINGS_BLOB_PATH = "settings/store-settings.json";
 export const DEFAULT_MINIMUM_ORDER_KG = 100;
@@ -26,7 +27,7 @@ export function getDefaultStoreSettings(): StoreSettings {
     minimumOrderQuantityKg: DEFAULT_MINIMUM_ORDER_KG,
     currency: "INR",
     allowCashOnDelivery: true,
-    allowRazorpay: true,
+    allowRazorpay: false,
     businessProfile: {
       businessName: "iFresh",
       email: "ifreshroots@gmail.com",
@@ -35,7 +36,7 @@ export function getDefaultStoreSettings(): StoreSettings {
     paymentSettings: {
       minimumAdvancePercentage: 0,
       allowCashOnDelivery: true,
-      allowRazorpay: true,
+      allowRazorpay: false,
     },
     storeOpen: true,
     updatedAt: getISTNowIso(),
@@ -155,6 +156,9 @@ async function ensureStoreSettings(
 export async function getStoreSettings(
   storeOverride?: VegRateBlobStore
 ): Promise<StoreSettings> {
+  if (!storeOverride) {
+    return fetchLocalApi<StoreSettings>("/settings/public");
+  }
   const store = storeOverride ?? getBlobStore();
   const { settings } = await ensureStoreSettings(store);
   return settings;

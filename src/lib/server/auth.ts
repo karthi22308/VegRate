@@ -1,15 +1,22 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { SlidingWindowRateLimiter } from "./rateLimit";
+import { fetchLocalApi, LocalApiError } from "./localApi";
 
 export const ADMIN_SESSION_COOKIE = "vegrate_admin_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
 
 export interface AdminSessionPayload {
   email: string;
-  iat: number;
-  exp: number;
-  jti: string;
+  roles?: string[];
+  iat?: number;
+  exp?: number;
+  jti?: string;
+}
+
+interface BackendUser {
+  email: string | null;
+  roles: string[];
 }
 
 let ephemeralDevSecret: string | null = null;
@@ -41,9 +48,7 @@ function getSessionSecret(): string {
 }
 
 export function isAdminAuthConfigured(): boolean {
-  const email = process.env.ADMIN_EMAIL?.trim();
-  const hash = process.env.ADMIN_PASSWORD_HASH?.trim();
-  return Boolean(email && hash && hash.startsWith("scrypt$"));
+  return true;
 }
 
 export function hashAdminPassword(password: string): string {
@@ -169,12 +174,18 @@ export function verifySessionToken(
 }
 
 export async function getAdminSession(): Promise<AdminSessionPayload | null> {
-  if (!isAdminAuthConfigured()) {
-    return null;
-  }
   const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  return verifySessionToken(token);
+  if (!cookieStore.get("ifresh_session")?.value) return null;
+  try {
+    const user = await fetchLocalApi<BackendUser>("/auth/me");
+    if (!user.email || !user.roles.includes("admin")) return null;
+    return { email: user.email, roles: user.roles };
+  } catch (error) {
+    if (error instanceof LocalApiError && [401, 403].includes(error.status)) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export function getAdminSessionCookieOptions(maxAge = SESSION_TTL_SECONDS) {

@@ -12,6 +12,7 @@ import {
 } from "./blobStore";
 import { revalidateStorefrontRoutes } from "./revalidate";
 import { getISTNowIso } from "./time";
+import { fetchLocalApi } from "./localApi";
 
 export const CATALOG_BLOB_PATH = "catalog/products.json";
 
@@ -225,6 +226,9 @@ async function ensureCatalogDocument(
 export async function getAdminCatalogDocument(
   storeOverride?: VegRateBlobStore
 ): Promise<CatalogDocumentV2> {
+  if (!storeOverride) {
+    return fetchLocalApi<CatalogDocumentV2>("/admin/products");
+  }
   const store = storeOverride ?? getBlobStore();
   const { doc } = await ensureCatalogDocument(store);
   return doc;
@@ -233,6 +237,9 @@ export async function getAdminCatalogDocument(
 export async function getPublicCatalogDocument(
   storeOverride?: VegRateBlobStore
 ): Promise<CatalogDocumentV2> {
+  if (!storeOverride) {
+    return fetchLocalApi<CatalogDocumentV2>("/products");
+  }
   const doc = await getAdminCatalogDocument(storeOverride);
   const visible = doc.products.filter((p) => p.isVisible !== false);
   return buildDocumentFromProducts(visible, {
