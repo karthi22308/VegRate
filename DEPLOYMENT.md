@@ -12,11 +12,10 @@
    password hash in SQL.
 4. Start FastAPI from `../vegratebackend` with
    `uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`.
-5. Copy the root `.env.example` to `.env.local`. Set
-   `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1` for browser requests
-   and `API_SERVER_BASE_URL=http://127.0.0.1:8000/api/v1` for server-side
-   Next.js requests. Keep `ORDER_STORAGE_MODE=local` for local-only image
-   storage. Do not put database credentials in this file.
+5. Copy the root `.env.example` to `.env.local`. The API variables are set to
+   the deployed backend URL for both browser and server-side Next.js requests.
+   Keep `ORDER_STORAGE_MODE=local` only for local-only image storage. Do not put
+   database credentials in this file.
 6. From the repository root run `npm run dev`. Open `http://localhost:3000`,
    then verify the catalogue and store settings are loaded from FastAPI. Use
    `/docs` on port 8000 to inspect the backend API.

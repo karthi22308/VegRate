@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 const API_BASE_URL = (
   process.env.API_SERVER_BASE_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://127.0.0.1:8000/api/v1"
+  "https://app-ifresh-api-dvggg3c9ezahcmhq.southindia-01.azurewebsites.net/api/v1"
 ).replace(/\/$/, "");
 
 export class LocalApiError extends Error {

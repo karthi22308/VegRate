@@ -8,7 +8,8 @@ export class ApiError extends Error {
 }
 
 export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1"
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://app-ifresh-api-dvggg3c9ezahcmhq.southindia-01.azurewebsites.net/api/v1"
 ).replace(/\/$/, "");
 
 export async function apiRequest<T>(
